@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: jaza-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/jaza}
+    username: ${DB_USERNAME:jaza}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  jackson:
+    time-zone: America/Bogota
+server:
+  port: 8080
+  error:
+    include-message: always
+app:
+  jwt-secret: ${JWT_SECRET}
+  admin-username: ${JAZA_ADMIN_USERNAME}
+  admin-password: ${JAZA_ADMIN_PASSWORD}
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

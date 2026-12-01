@@ -1,0 +1,71 @@
+package co.jaza;
+
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.env.Environment;
+import org.springframework.http.*;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.concurrent.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+@Testcontainers(disabledWithoutDocker=true)
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
+class JazaFlowIntegrationTest {
+ @Container static final PostgreSQLContainer<?> postgres=new PostgreSQLContainer<>("postgres:16-alpine").withDatabaseName("jaza_test").withUsername("test").withPassword("test");
+ @DynamicPropertySource static void db(DynamicPropertyRegistry registry){registry.add("spring.datasource.url",postgres::getJdbcUrl);registry.add("spring.datasource.username",postgres::getUsername);registry.add("spring.datasource.password",postgres::getPassword);registry.add("app.jwt-secret",()->"integration-test-secret-key-with-at-least-32-bytes");registry.add("app.admin-username",()->"equipo");registry.add("app.admin-password",()->"clave-test-segura");}
+ @LocalServerPort int port;
+ @Autowired TestRestTemplate rest;
+
+ private String base(){return "http://localhost:"+port;}
+ private String adminToken(){var response=rest.postForEntity(base()+"/api/auth/login",Map.of("username","equipo","password","clave-test-segura"),Map.class);assertEquals(200,response.getStatusCode().value());return (String)response.getBody().get("token");}
+ private HttpHeaders auth(){var h=new HttpHeaders();h.setBearerAuth(adminToken());h.setContentType(MediaType.APPLICATION_JSON);return h;}
+ private Map<String,Object> requestBody(){String id=UUID.randomUUID().toString();return Map.of("fullName","Cliente Prueba","company","Restaurante Prueba","businessType","Restaurante","city","Bogotá","locations",1,"email","prueba-"+id+"@example.com","phone","+57 300 000 0000","need","Mejorar operación y revisar costos");}
+ private Map<String,Object> createRequest(){var r=rest.postForEntity(base()+"/api/public/requests",requestBody(),Map.class);assertEquals(201,r.getStatusCode().value());return r.getBody();}
+ private Map<String,Object> proposalBody(LocalDate validUntil){return Map.of("scope","Diagnóstico de operación y menú","deliverables","Informe de diagnóstico\nPlan de trabajo","timeline","6 semanas","price",3200000,"currency","COP","validUntil",validUntil.toString());}
+ private Map<String,Object> createProposal(Map<String,Object> request,LocalDate expiry){String token=adminToken();var headers=new HttpHeaders();headers.setBearerAuth(token);headers.setContentType(MediaType.APPLICATION_JSON);var entity=new HttpEntity<>(proposalBody(expiry),headers);var response=rest.postForEntity(base()+"/api/admin/requests/"+request.get("id")+"/proposals",entity,Map.class);assertEquals(201,response.getStatusCode().value());return response.getBody();}
+ private Map<String,Object> share(Map<String,Object> proposal){var headers=new HttpHeaders();headers.setBearerAuth(adminToken());var r=rest.postForEntity(base()+"/api/admin/proposals/"+proposal.get("id")+"/share",new HttpEntity<>(headers),Map.class);assertEquals(200,r.getStatusCode().value());return r.getBody();}
+ private ResponseEntity<Map> accept(String shareToken){return rest.postForEntity(base()+"/api/public/proposals/"+shareToken+"/accept",Map.of(),Map.class);}
+
+ @Test void completeJourneyAndConcurrentAcceptCreatesOneAdvisory() throws Exception {
+  var request=createRequest();var proposal=share(createProposal(request,LocalDate.now().plusDays(10)));
+  var publicView=rest.getForEntity(base()+"/api/public/proposals/"+proposal.get("shareToken"),Map.class);
+  assertEquals(200,publicView.getStatusCode().value());assertEquals(true,publicView.getBody().get("current"));
+  assertFalse(publicView.getBody().containsKey("email"));assertFalse(publicView.getBody().containsKey("need"));assertFalse(publicView.getBody().containsKey("notes"));
+  var unauthorized=rest.getForEntity(base()+"/api/admin/requests/"+request.get("id")+"/notes",Map.class);assertTrue(unauthorized.getStatusCode().value()==401||unauthorized.getStatusCode().value()==403);
+  var pool=Executors.newFixedThreadPool(2);var gate=new CountDownLatch(1);
+  Callable<ResponseEntity<Map>> call=()->{gate.await();return accept((String)proposal.get("shareToken"));};
+  var a=pool.submit(call);var b=pool.submit(call);gate.countDown();var one=a.get(20,TimeUnit.SECONDS);var two=b.get(20,TimeUnit.SECONDS);pool.shutdownNow();
+  assertEquals(1,List.of(one,two).stream().filter(x->x.getStatusCode().value()==201).count());
+  assertEquals(1,List.of(one,two).stream().filter(x->x.getStatusCode().value()==409).count());
+  var headers=new HttpHeaders();headers.setBearerAuth(adminToken());var advisories=rest.exchange(base()+"/api/admin/advisories",HttpMethod.GET,new HttpEntity<>(headers),List.class);
+  assertEquals(1L,((List<?>)advisories.getBody()).stream().filter(a2->((Map<?,?>)a2).get("requestId").equals(request.get("id"))).count());
+  var created=(Map<?,?>)advisories.getBody().stream().filter(a2->((Map<?,?>)a2).get("requestId").equals(request.get("id"))).findFirst().orElseThrow();
+  assertEquals(proposal.get("id"),created.get("proposalId"));assertEquals(1,created.get("proposalVersion"));assertNotNull(created.get("acceptedAt"));
+ }
+
+ @Test void expiredAndReplacedProposalsCannotBeAccepted() {
+  var expiredRequest=createRequest();var expired=share(createProposal(expiredRequest,LocalDate.now().minusDays(1)));
+  assertEquals(410,accept((String)expired.get("shareToken")).getStatusCode().value());
+  var revisedRequest=createRequest();var first=share(createProposal(revisedRequest,LocalDate.now().plusDays(15)));
+  createProposal(revisedRequest,LocalDate.now().plusDays(20));
+  var oldView=rest.getForEntity(base()+"/api/public/proposals/"+first.get("shareToken"),Map.class);
+  assertEquals(false,oldView.getBody().get("current"));
+  assertEquals(409,accept((String)first.get("shareToken")).getStatusCode().value());
+ }
+
+ @Test void adjustmentRequestIsPrivateAndVisibleToJaza() {
+  var request=createRequest();var proposal=share(createProposal(request,LocalDate.now().plusDays(10)));
+  rest.postForEntity(base()+"/api/public/proposals/"+proposal.get("shareToken")+"/changes",Map.of("message","Revisemos el plazo y el alcance"),Map.class);
+  var headers=new HttpHeaders();headers.setBearerAuth(adminToken());var notes=rest.exchange(base()+"/api/admin/requests/"+request.get("id")+"/notes",HttpMethod.GET,new HttpEntity<>(headers),List.class);
+  assertEquals(1,notes.getBody().size());assertTrue(((Map<?,?>)notes.getBody().getFirst()).get("body").toString().contains("Revisemos el plazo"));
+ }
+}
