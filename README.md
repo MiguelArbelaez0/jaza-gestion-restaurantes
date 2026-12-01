@@ -1,75 +1,125 @@
-# JAZA | Consultoría para Restaurantes
+<p align="center">
+  <img src=".github/assets/jaza-banner.svg" alt="JAZA | Consultoría para Restaurantes" width="100%">
+</p>
 
-Portal web para acompañar el flujo comercial de JAZA: una empresa de consultoría para restaurantes y empresas del sector gastronómico. La versión 1.0.0 cubre desde la solicitud pública de cotización hasta la aceptación de una propuesta y el inicio de una asesoría.
+<p align="center">
+  <strong>Del primer contacto a una asesoría en marcha.</strong><br>
+  Un portal para organizar solicitudes, presentar propuestas y comenzar cada acompañamiento con claridad.
+</p>
 
-La interfaz y los mensajes están en español y se adaptan a pantallas móviles. El catálogo de servicios y los registros incluidos son **datos ficticios de demostración**; deben validarse antes de invitar clientes reales.
+<p align="center">
+  <a href="https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-53765b?logo=openjdk&logoColor=white">
+  <img alt="Angular" src="https://img.shields.io/badge/Angular-20-b34b48?logo=angular&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-526d91?logo=postgresql&logoColor=white">
+  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-1.0.0-b08062">
+</p>
 
-## Flujo de la versión 1
+JAZA | Consultoría para Restaurantes es un portal de gestión para acompañar el proceso comercial de una consultoría gastronómica: desde una solicitud pública, pasando por la propuesta y su aceptación, hasta el registro del inicio de la asesoría.
 
-1. El cliente consulta los servicios de ejemplo y envía una solicitud sin crear cuenta.
-2. El equipo JAZA inicia sesión, filtra solicitudes, actualiza el estado y guarda notas privadas.
-3. JAZA define manualmente alcance, entregables, plazo, precio, moneda y vigencia. Cada ajuste crea una versión nueva con historial.
-4. El equipo comparte un enlace privado por el canal que prefiera. El cliente ve solo la propuesta y puede aceptarla o enviar comentarios de ajuste.
-5. La aceptación registra fecha, cliente y versión exacta. El panel muestra la asesoría y sus entregables acordados. La aceptación concurrente queda protegida por bloqueo de la solicitud y una restricción única en base de datos.
+> **Estado:** versión 1.0.0. El código está publicado en GitHub; la demo se ejecuta localmente y no está desplegada en internet. Los servicios y registros incluidos son ejemplos ficticios para demostración.
 
-Pagos, facturación, agenda, notificaciones automáticas y seguimiento detallado de asesorías quedan fuera de esta versión.
+## Recorrido que cubre
+
+```mermaid
+flowchart LR
+    A[Cliente envía solicitud] --> B[Equipo JAZA revisa y agrega notas privadas]
+    B --> C[JAZA prepara y comparte propuesta]
+    C --> D{Decisión del cliente}
+    D -->|Pide ajustes| B
+    D -->|Acepta versión vigente| E[Se registra una asesoría]
+    E --> F[Panel muestra alcance y entregables acordados]
+```
+
+### Para clientes
+
+- Conocen los servicios y envían una solicitud de cotización sin crear una cuenta.
+- Consultan la propuesta mediante un enlace privado.
+- Aceptan la versión vigente o solicitan ajustes.
+- No pueden aceptar una propuesta vencida o reemplazada.
+
+### Para el equipo de JAZA
+
+- Inicia sesión en el panel para filtrar solicitudes y actualizar su estado.
+- Guarda notas internas que solo se muestran en el espacio del equipo.
+- Define manualmente alcance, entregables, plazo, precio, moneda y vigencia para cada propuesta.
+- Comparte un enlace privado y conserva las versiones anteriores cuando modifica una propuesta compartida.
+- Consulta las asesorías iniciadas y los entregables que fueron aceptados.
+
+La aceptación registra la fecha, vincula la asesoría con la solicitud y la versión exacta aceptada, y evita crear más de una asesoría para una misma solicitud.
+
+### Fuera del alcance de esta versión
+
+Pagos, facturación, agenda, notificaciones automáticas y seguimiento detallado de las asesorías quedan para versiones posteriores.
 
 ## Arquitectura
 
-- **Frontend:** Angular 20, TypeScript, formularios reactivos y diseño adaptable.
-- **Backend:** Java 21, Spring Boot 3.4, Spring Security, JWT y Spring Data JPA.
-- **Persistencia:** PostgreSQL 16. Flyway crea el esquema y carga registros sintéticos para la demo.
-- **API:** REST bajo `/api`; documentación OpenAPI y Swagger UI.
-- **Entorno local:** Docker Compose para PostgreSQL, API y web.
-- **Pruebas:** JUnit 5, Spring Boot Test y Testcontainers con PostgreSQL real.
-- **CI:** GitHub Actions ejecuta las pruebas de integración del backend y compila Angular.
+```mermaid
+flowchart TB
+    C[Cliente / equipo JAZA<br>Angular + TypeScript] -->|API REST / JSON| A[Spring Boot<br>Spring Security · JPA]
+    A -->|JDBC| D[(PostgreSQL)]
+    D -. migraciones .-> F[Flyway]
+    T[JUnit + Testcontainers] -. integración .-> A
+```
 
-## Ejecutar localmente
+| Parte | Tecnología |
+| --- | --- |
+| Frontend | Angular y TypeScript |
+| API | Java 21, Spring Boot, Spring Security y Spring Data JPA |
+| Persistencia | PostgreSQL 16 y Flyway |
+| Documentación API | OpenAPI y Swagger UI |
+| Entorno local | Docker Compose |
+| Pruebas de integración | JUnit y Testcontainers |
+| Integración continua | GitHub Actions |
 
-Requisitos: Docker Desktop iniciado con contenedores Linux. No hace falta instalar Java, Maven, Node ni Angular CLI para levantar la aplicación con Compose.
+## Ejecutar la demo local
+
+Requisitos: Git, Docker Desktop con Docker Compose y puertos `4200`, `5432` y `8080` disponibles.
 
 ```powershell
+git clone https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes.git
+cd jaza-gestion-restaurantes
 Copy-Item .env.example .env
-# Edita .env y reemplaza los secretos/credenciales de demostración antes de usar el portal.
+```
+
+Edita `.env` antes de iniciar. Define credenciales locales propias, una contraseña de base de datos igual en `POSTGRES_PASSWORD` y `DB_PASSWORD`, y un `JWT_SECRET` aleatorio de al menos 32 caracteres. No uses credenciales de clientes ni contraseñas reales de producción.
+
+```powershell
 docker compose up --build
 ```
 
-- Portal público: <http://localhost:4200>
-- Acceso del equipo: <http://localhost:4200/equipo>
-- API: <http://localhost:8080>
-- Swagger UI: <http://localhost:8080/swagger-ui.html>
-- OpenAPI JSON: <http://localhost:8080/v3/api-docs>
+Cuando los servicios estén listos:
 
-Define usuario y contraseña de acceso en `.env`. Cambia `JAZA_ADMIN_USERNAME`, `JAZA_ADMIN_PASSWORD`, `JWT_SECRET` y las credenciales PostgreSQL antes de iniciar el entorno. `.env.example` solo contiene marcadores; reemplázalos por valores locales. No subas `.env` ni datos reales al repositorio.
+| Recurso | Dirección |
+| --- | --- |
+| Sitio público y formulario | [http://localhost:4200](http://localhost:4200) |
+| Panel del equipo | [http://localhost:4200/equipo](http://localhost:4200/equipo) |
+| Swagger UI | [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) |
+| OpenAPI JSON | [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs) |
 
-Para detener Compose: `docker compose down`. Para borrar también la base de demostración local: `docker compose down -v`.
+El usuario y la contraseña del panel son los valores que configuraste en `JAZA_ADMIN_USERNAME` y `JAZA_ADMIN_PASSWORD` dentro de `.env`. La semilla de demostración es ficticia y no representa clientes reales.
 
-### Desarrollo sin Compose
-
-Con Java 21, Maven, Node 22 y PostgreSQL 16 instalados:
+Para apagar los servicios:
 
 ```powershell
-# Terminal 1: API
-cd backend
-mvn spring-boot:run
-
-# Terminal 2: Angular
-cd frontend
-npm ci
-npm start
+docker compose down
 ```
 
-La configuración de desarrollo de Angular reenvía `/api` a `http://localhost:8080`. Configura las variables de conexión y credenciales según `.env.example`.
+Para borrar también la base de datos local de demostración:
 
-## Pruebas y compilación
+```powershell
+docker compose down -v
+```
 
-Las pruebas de integración necesitan Docker disponible para Testcontainers:
+## Verificación
+
+Pruebas de backend, incluidas las pruebas de integración con Testcontainers (requieren Docker):
 
 ```powershell
 mvn -f backend/pom.xml test
 ```
 
-Compilación del frontend:
+Compilación de producción del frontend:
 
 ```powershell
 cd frontend
@@ -77,23 +127,23 @@ npm ci
 npm run build
 ```
 
-La suite cubre el recorrido solicitud → propuesta → aceptación → asesoría, la concurrencia de dos aceptaciones, enlaces vencidos o reemplazados, privacidad de notas y solicitudes de ajuste.
+El workflow de GitHub Actions ejecuta ambas verificaciones en cambios a `main`, `develop` y ramas `feature/**`, y en pull requests hacia las ramas principales.
 
-## Ramas y versión
+## Estructura de ramas y versión
 
-- `main`: versiones estables.
-- `develop`: integración.
-- `feature/solicitud-cotizacion`, `feature/panel-jaza`, `feature/propuestas` y `feature/aceptacion`: funcionalidades.
-- Etiqueta estable: `v1.0.0`.
+- `main`: versión estable publicada.
+- `develop`: integración del trabajo siguiente.
+- `feature/*`: ramas de funcionalidades creadas desde `develop`.
+- `v1.0.0`: etiqueta local de la primera versión del flujo completo.
 
-No se crea repositorio remoto ni se publica una demo desde este trabajo.
+## Antes de usarlo con clientes reales
 
-## Validar con JAZA antes de invitar clientes
+La empresa debe validar el catálogo y la descripción de servicios, los entregables y plazos habituales, las monedas y condiciones comerciales, el texto de privacidad y tratamiento de datos, y quiénes tendrán acceso al panel. Los ejemplos que trae la demo son datos ficticios; configuren el catálogo real antes de compartir el portal.
 
-- Catálogo real de servicios, nombres, alcance y resultados que se pueden prometer.
-- Cómo presenta JAZA los plazos, entregables, moneda e impuestos en cada propuesta.
-- Quiénes necesitan acceso al panel y cuál será el proceso para cambiar las credenciales iniciales.
-- Texto de tratamiento de datos personales y canales de contacto que deben mostrarse.
-- Si la solicitud de ajustes debe pedir una respuesta o fecha objetivo concreta.
+## Seguridad y datos
 
-Los registros de demostración usan nombres de negocios de prueba y correos `example.com`; la propuesta semilla puede abrirse en <http://localhost:4200/p/55555555-5555-4555-8555-555555555555>.
+`.env` está excluido de Git; usa `.env.example` como plantilla y protege también copias de la base de datos. No ingreses información personal real en una demo compartida. Los enlaces de propuesta son privados: compártelos únicamente con el cliente correspondiente.
+
+## Licencia
+
+Proyecto privado de JAZA. Todos los derechos reservados, salvo que la empresa indique otra licencia.
