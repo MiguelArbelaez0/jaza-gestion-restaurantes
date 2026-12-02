@@ -4,25 +4,23 @@
 
 # JAZA | Consultoría para Restaurantes
 
-Un restaurante cuenta qué necesita, JAZA prepara una propuesta a su medida y, cuando el cliente la acepta, el equipo recibe los entregables acordados en su panel. La primera entrega del portal es [JAZA v1.0.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.0.0).
+JAZA asesora a restaurantes y empresas del sector gastronómico. Con **v1.1.0**, el restaurante puede solicitar una cotización, continuar la conversación por WhatsApp y aceptar una propuesta desde su enlace privado. JAZA atiende las solicitudes y consulta las asesorías en un panel. El portal está en Render y los datos se guardan en PostgreSQL de Neon. [Ver la release v1.1.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.1.0).
 
 **Accesos en línea** · [Sitio de JAZA](https://jaza-gestion-restaurantes.onrender.com/) · [Solicitar cotización](https://jaza-gestion-restaurantes.onrender.com/solicitar) · [Acceso del equipo](https://jaza-gestion-restaurantes.onrender.com/equipo) · [Swagger UI](https://jaza-gestion-restaurantes.onrender.com/swagger-ui/index.html)
 
-El sitio en línea incorpora cambios posteriores a la release. La [guía del portal actual](docs/portal-en-linea.md) muestra el formulario con WhatsApp, la primera reunión gratuita y la vista de decisión del cliente.
+## Recorrido de v1.1.0 en imágenes
 
-## Recorrido de v1.0.0 en imágenes
-
-Estas capturas se tomaron ejecutando la etiqueta `v1.0.0` con una base local. **Fogón de Muestra** es un restaurante ficticio de Medellín que quiere conocer el costo por porción de tres platos. Los datos de contacto y el precio son de ejemplo.
+Las cinco capturas muestran el mismo caso en una instalación local de esta versión. **Fogón de Muestra** es un restaurante ficticio de Medellín que quiere conocer el costo por porción de tres platos. Los datos de contacto y el precio son de ejemplo.
 
 ### 1. El restaurante envía su solicitud
 
-El cliente indica sus datos de contacto, el tipo de negocio, la ciudad, las sedes y qué necesita resolver. Pulsa **Enviar solicitud** y recibe la confirmación en el formulario. Puede hacerlo sin crear una cuenta.
+El restaurante elige una primera reunión gratuita virtual o presencial, o deja la modalidad por definir. Al pulsar **Continuar en WhatsApp**, el portal guarda la solicitud y abre un mensaje que el cliente puede revisar y enviar. Si cierra el chat, el equipo ya tiene la información en el panel.
 
-![Formulario de v1.0.0 con los datos ficticios de Fogón de Muestra y el botón Enviar solicitud](.github/assets/solicitud-demo.png)
+![Formulario de Fogón de Muestra con la reunión virtual seleccionada y el botón Continuar en WhatsApp](.github/assets/solicitud-demo.png)
 
 ### 2. El equipo recibe la solicitud
 
-En **Solicitudes**, JAZA puede filtrar por estado, abrir la ficha del negocio y guardar una nota interna. En el ejemplo, el equipo anota qué documentos pedirá para revisar los costos.
+En **Solicitudes**, JAZA puede filtrar por estado, ver la modalidad de reunión elegida y guardar una nota interna. En el ejemplo, el equipo pide las recetas y una factura de compra para preparar la reunión virtual.
 
 ![Panel de solicitudes con la ficha de Fogón de Muestra y una nota visible solo para JAZA](.github/assets/panel-demo.png)
 
@@ -32,11 +30,15 @@ El equipo define alcance, entregables, plazo, precio, moneda y vigencia. Al comp
 
 <img src=".github/assets/propuesta-equipo-demo.png" alt="Formulario de propuesta con tres entregables, un plazo de tres semanas y un precio de ejemplo de 850.000 COP" width="597">
 
-### 4. La aceptación inicia la asesoría
+### 4. El cliente revisa el precio y decide
 
-La API permite pedir ajustes o aceptar la versión compartida y vigente. Registra la fecha de aceptación y crea una sola asesoría para la solicitud, incluso si dos aceptaciones llegan al mismo tiempo. El panel muestra la versión aceptada, el plazo, el alcance y los entregables.
+El enlace privado muestra el precio en pesos colombianos y la fecha de vigencia en español. En este caso son **850.000 COP por tres semanas**. El cliente puede pulsar **Pedir ajustes** o **Aceptar propuesta** mientras la versión compartida siga vigente.
 
-Al reproducir la etiqueta original, la vista del cliente dejó en blanco el precio y la vigencia y omitió el botón **Aceptar propuesta**. Para obtener la captura de abajo se aceptó el caso ficticio a través de la API de esa misma versión. La corrección ya está en el portal en línea. [Ver la pantalla corregida](docs/portal-en-linea.md#decisión-del-cliente) · [Ver el cambio en el código](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/commit/02aa6e59915b54c61350ddd461e0074ab402e3aa).
+![Propuesta privada con precio de 850.000 COP, vigencia y botones Aceptar propuesta y Pedir ajustes](.github/assets/decision-demo.png)
+
+### 5. El equipo inicia la asesoría
+
+Al aceptar desde el enlace se registra la fecha y se crea una sola asesoría, incluso si dos aceptaciones llegan al mismo tiempo. En **Asesorías iniciadas** quedan la versión exacta de la propuesta, el alcance, el plazo y los entregables acordados.
 
 ![Asesoría iniciada para Fogón de Muestra con la propuesta 1, el plazo y los tres entregables aceptados](.github/assets/asesoria-demo.png)
 
@@ -45,12 +47,12 @@ Al reproducir la etiqueta original, la vista del cliente dejó en blanco el prec
 Necesitas Git y Docker con Docker Compose. Para reproducir estas pantallas, clona la etiqueta publicada.
 
 ```powershell
-git clone --branch v1.0.0 https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes.git
+git clone --branch v1.1.0 https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes.git
 cd jaza-gestion-restaurantes
 Copy-Item .env.example .env
 ```
 
-En `.env`, configura `POSTGRES_USER` y `POSTGRES_PASSWORD`, define el acceso del equipo con `JAZA_ADMIN_USERNAME` y `JAZA_ADMIN_PASSWORD` y genera un `JWT_SECRET` aleatorio de al menos 32 bytes. Usa credenciales propias del entorno local.
+En `.env`, configura `POSTGRES_USER` y `POSTGRES_PASSWORD`, define el acceso del equipo con `JAZA_ADMIN_USERNAME` y `JAZA_ADMIN_PASSWORD` y genera un `JWT_SECRET` aleatorio de al menos 32 bytes. Para probar el chat, configura `JAZA_WHATSAPP_NUMBER` con el número de destino, incluido el código de país, solo con dígitos. Usa credenciales propias del entorno local.
 
 ```powershell
 docker compose up --build -d
@@ -60,7 +62,7 @@ Docker sirve el portal en el puerto `4200` y la API en el `8080`. En esa instala
 
 ## Arquitectura y pruebas
 
-Angular 20 y TypeScript sirven la interfaz en español. La API REST usa Java 21, Spring Boot 3.4, Spring Security y Spring Data JPA. Flyway crea el esquema en PostgreSQL 16. Docker Compose levanta web, API y base de datos.
+Angular 20 y TypeScript sirven la interfaz en español. La API REST usa Java 21, Spring Boot 3.4, Spring Security y Spring Data JPA. Flyway gestiona el esquema en PostgreSQL 16. En producción, Render sirve la web y la API desde una imagen Docker y se conecta a Neon por TLS. En desarrollo, Docker Compose levanta una base local. [Guía del portal y del despliegue](docs/portal-en-linea.md).
 
 Con Java 21, Maven y Docker en ejecución, comprueba el flujo y las reglas de aceptación con JUnit y Testcontainers.
 
@@ -68,7 +70,7 @@ Con Java 21, Maven y Docker en ejecución, comprueba el flujo y las reglas de ac
 mvn -f backend/pom.xml test
 ```
 
-La suite comprueba la aceptación simultánea, las versiones vencidas o reemplazadas y la privacidad de las notas y de las peticiones de ajuste. [Pruebas de integración de v1.0.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/blob/v1.0.0/backend/src/test/java/co/jaza/JazaFlowIntegrationTest.java).
+La suite comprueba el registro único de una solicitud al reenviar el formulario, la aceptación simultánea, el rechazo de propuestas vencidas o reemplazadas y la privacidad de las notas y de las peticiones de ajuste. [Pruebas de integración](backend/src/test/java/co/jaza/JazaFlowIntegrationTest.java).
 
 Para compilar el frontend con Node.js 22, ejecuta estos comandos desde la raíz del proyecto.
 

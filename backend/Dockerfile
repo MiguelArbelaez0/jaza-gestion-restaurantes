@@ -5,6 +5,6 @@ COPY src ./src
 RUN mvn -q -Dmaven.test.skip=true package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/jaza-api-1.0.0.jar app.jar
+COPY --from=build /app/target/jaza-api-*.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

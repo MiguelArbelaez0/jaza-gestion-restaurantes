@@ -1,6 +1,6 @@
 # El portal de JAZA en línea
 
-El sitio publicado desde `main` incorpora las mejoras de contacto, de presentación de las propuestas y de almacenamiento posteriores a [v1.0.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.0.0).
+El sitio publicado desde `main` corresponde a [JAZA v1.1.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.1.0). El [recorrido ilustrado](../README.md#recorrido-de-v110-en-imágenes) sigue una solicitud desde el formulario hasta la asesoría iniciada.
 
 ## Solicitar una cotización
 
