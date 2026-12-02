@@ -140,7 +140,7 @@ npm ci
 npm run build
 ```
 
-GitHub Actions ejecuta ambas verificaciones en cada push a `main` y en los pull requests dirigidos a esa rama.
+GitHub Actions prueba el backend y compila el frontend en cada push a `develop` o `main` y en los pull requests dirigidos a cualquiera de las dos ramas.
 
 ## Desplegar una copia en Render
 
@@ -153,9 +153,12 @@ Render aloja el portal y la API en un único servicio Docker. Las solicitudes, n
 
 Render y Neon pueden suspender el cómputo cuando hay poca actividad. La primera consulta puede tardar mientras se reactiva el servicio. Para conservar un respaldo independiente, usa `pg_dump` en formato personalizado sobre la conexión directa, guarda el archivo cifrado fuera de Git y prueba su restauración con `pg_restore` en una base vacía.
 
-## Rama y versión
+## Ramas y versiones
 
-El proyecto mantiene una única rama, `main`, desde la que Render despliega el portal. La etiqueta [`v1.0.0`](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/tree/v1.0.0) identifica la primera versión del flujo completo.
+- [`main`](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/tree/main) contiene la versión estable. Render despliega el portal desde esta rama.
+- [`develop`](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/tree/develop) reúne los cambios de la próxima versión. Cada funcionalidad se trabaja en una rama `feature/*` creada desde `develop` y se integra mediante un pull request a `develop`.
+
+Cuando la próxima versión esté probada, se integra `develop` en `main` y se etiqueta la entrega. La etiqueta [`v1.0.0`](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/tree/v1.0.0) identifica la primera versión del flujo completo.
 
 ## Antes de usarlo con clientes reales
 
