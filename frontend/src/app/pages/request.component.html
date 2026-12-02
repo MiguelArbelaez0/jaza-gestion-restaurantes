@@ -13,7 +13,7 @@
     </aside>
     <section class="form-card">
       <div class="form-heading"><h2>Cuéntanos de ti</h2><p>Los campos con <b>*</b> son obligatorios.</p></div>
-      <form [formGroup]="form" (ngSubmit)="openWhatsApp()" (input)="showLongMessage.set(false)" ngNativeValidate>
+      <form [formGroup]="form" (ngSubmit)="submitRequest()" ngNativeValidate>
         <div class="field-row">
           <label>Tu nombre *<input formControlName="fullName" required maxlength="120" placeholder="Ej. Laura Gómez" autocomplete="name"></label>
           <label>Nombre del negocio *<input formControlName="company" required maxlength="160" placeholder="Ej. Casa Nativa" autocomplete="organization"></label>
@@ -43,13 +43,27 @@
           <p class="form-error" role="alert">Revisa los campos obligatorios y el formato de tu correo.</p>
         }
         @if (contactUnavailable()) {
-          <div class="form-error" role="alert">Por el momento no pudimos cargar el contacto de JAZA. <button type="button" (click)="loadContact()">Reintentar</button></div>
+          <div class="form-error" role="alert">WhatsApp no está disponible por el momento. <button type="button" (click)="loadContact()">Volver a conectar</button></div>
         }
+        @if (saveError()) { <p class="form-error" role="alert">{{ saveError() }}</p> }
         <div class="form-submit">
-          <p>WhatsApp se abrirá con los datos de este formulario. Pulsa «Enviar» en el chat para que JAZA reciba tu solicitud.</p>
-          <button class="button button-dark" type="submit" [disabled]="!whatsappNumber()">Continuar en WhatsApp</button>
+          @if (saved()) {
+            <p role="status"><strong>JAZA recibió tu solicitud.</strong> El equipo ya puede revisar tus datos y contactarte.</p>
+            @if (whatsappNumber() && !showLongMessage()) {
+              <button class="button button-dark" type="button" (click)="openWhatsApp()">Abrir WhatsApp</button>
+            }
+          } @else {
+            <p>Al continuar, JAZA guardará tus datos para atender la consulta. Después podrás revisar y enviar tu mensaje por WhatsApp.</p>
+            @if (keyConflict()) {
+              <button class="button button-dark" type="button" (click)="submitAsNew()">Registrar una nueva consulta</button>
+            } @else {
+              <button class="button button-dark" type="submit" [disabled]="saving()">
+                {{ saving() ? 'Guardando solicitud…' : contactUnavailable() ? 'Enviar solicitud a JAZA' : 'Continuar en WhatsApp' }}
+              </button>
+            }
+          }
         </div>
-        @if (showLongMessage() && form.valid) {
+        @if (saved() && showLongMessage()) {
           <div aria-live="polite">
             <label>Tu mensaje es extenso. Cópialo y pégalo en el chat.
               <textarea #longMessage rows="6" readonly [value]="message" (focus)="longMessage.select()"></textarea>

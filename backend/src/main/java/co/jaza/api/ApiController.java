@@ -37,7 +37,12 @@ public class ApiController {
   boolean passOk=MessageDigest.isEqual(password.getBytes(StandardCharsets.UTF_8),input.password().getBytes(StandardCharsets.UTF_8));
   if(!userOk||!passOk)throw new org.springframework.web.server.ResponseStatusException(HttpStatus.UNAUTHORIZED,"Usuario o contraseña incorrectos");return new AuthView(jwt.issue(username),username);
  }
- @PostMapping("/api/public/requests") @ResponseStatus(HttpStatus.CREATED) public RequestView request(@Valid @RequestBody CreateRequest input){return service.createRequest(input);}
+ @PostMapping("/api/public/requests")
+ @ResponseStatus(HttpStatus.CREATED)
+ public RequestView request(@Valid @RequestBody CreateRequest input,
+                            @RequestHeader(name="Idempotency-Key", required=false) UUID submissionKey) {
+  return service.createRequest(input, submissionKey);
+ }
  @GetMapping("/api/public/proposals/{token}") public ClientProposal proposal(@PathVariable UUID token){return service.publicProposal(token);}
  @PostMapping("/api/public/proposals/{token}/accept") @ResponseStatus(HttpStatus.CREATED) public AdvisoryView accept(@PathVariable UUID token){return service.accept(token);}
  @PostMapping("/api/public/proposals/{token}/changes") public Map<String,String> changes(@PathVariable UUID token,@RequestBody(required=false) Map<String,String> input){return Map.of("message",service.requestChanges(token,input==null?null:input.get("message")));}

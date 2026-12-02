@@ -12,7 +12,7 @@
 
 JAZA asesora a restaurantes y empresas del sector gastronómico en la gestión de su negocio. En el portal, un restaurante puede contar qué necesita, recibir una propuesta a la medida y decidir si quiere iniciar la asesoría.
 
-**La primera reunión es gratuita.** En el formulario puedes elegir si la prefieres virtual o presencial, o dejarlo por definir. Pulsa **Continuar en WhatsApp**, revisa el mensaje y pulsa **Enviar** en el chat para que JAZA reciba tu consulta. Si decides continuar, JAZA te presenta el alcance y el precio de la asesoría.
+**La primera reunión es gratuita.** En el formulario puedes elegir si la prefieres virtual o presencial, o dejarlo por definir. Al pulsar **Continuar en WhatsApp**, tu solicitud queda registrada en el panel privado del equipo. Después se abre el chat con tu mensaje listo para revisar y enviar.
 
 La demo está publicada en Render y utiliza servicios y registros de ejemplo. Para explorar el formulario, usa datos ficticios.
 
@@ -33,9 +33,10 @@ Para ingresar al panel, usa el usuario `equipo` y la contraseña del equipo. Si 
 
 ```mermaid
 flowchart LR
-    A[Cliente completa el formulario] --> W[Revisa y envía su mensaje por WhatsApp]
+    A[Cliente confirma el formulario] --> B[Solicitud nueva en el panel del equipo]
+    B --> W[Cliente revisa y envía su mensaje por WhatsApp]
     W --> R[El cliente y JAZA acuerdan la primera reunión gratuita]
-    B[Solicitud registrada en el panel] --> C[JAZA prepara y comparte propuesta]
+    B --> C[JAZA prepara y comparte propuesta]
     C --> D{Decisión del cliente}
     D -->|Pide ajustes| C
     D -->|Acepta versión vigente| E[Se registra una asesoría]
@@ -44,14 +45,14 @@ flowchart LR
 
 ### Para clientes
 
-- Conocen los servicios y solicitan una cotización por WhatsApp sin crear una cuenta en JAZA. El formulario prepara el mensaje en el navegador. Las consultas enviadas por este canal se atienden en el chat y no se guardan automáticamente en el panel.
+- Solicitan una cotización sin crear una cuenta. JAZA registra los datos antes de abrir WhatsApp. Si el cliente cierra el chat, el equipo puede atender la solicitud desde el panel.
 - Consultan la propuesta mediante un enlace privado.
 - Aceptan la versión vigente o solicitan ajustes.
 - No pueden aceptar una propuesta vencida o reemplazada.
 
 ### Para el equipo de JAZA
 
-- Inicia sesión en el panel para filtrar solicitudes y actualizar su estado.
+- Entra por **Acceso del equipo → Solicitudes → Nuevas** para consultar los datos de contacto, el negocio, la necesidad y la preferencia de reunión. Si el panel ya estaba abierto, pulsa **Actualizar**.
 - Guarda notas internas que solo se muestran en el espacio del equipo.
 - Define manualmente alcance, entregables, plazo, precio, moneda y vigencia para cada propuesta.
 - Copia el enlace privado para enviarlo por WhatsApp o correo. Si modifica una propuesta compartida, el portal conserva las versiones anteriores.

@@ -1,13 +1,16 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Advisory, ClientProposal, InternalNote, Proposal, QuoteRequest, RequestStatus } from './models';
+import { Advisory, ClientProposal, InternalNote, Proposal, QuoteRequest, QuoteRequestInput, RequestStatus } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);
   login(username: string, password: string) { return this.http.post<{token:string;username:string}>('/api/auth/login', {username,password}); }
   publicContact() { return this.http.get<{whatsappNumber: string}>('/api/public/contact'); }
+  submitRequest(form: QuoteRequestInput, key: string) {
+    return this.http.post<QuoteRequest>('/api/public/requests', form, {headers: {'Idempotency-Key': key}});
+  }
   listRequests(status?: RequestStatus | ''): Observable<QuoteRequest[]> {
     const params = status ? new HttpParams().set('status',status) : undefined;
     return this.http.get<QuoteRequest[]>('/api/admin/requests', {params});

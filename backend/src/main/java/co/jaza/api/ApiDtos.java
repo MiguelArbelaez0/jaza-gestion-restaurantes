@@ -12,11 +12,26 @@ public final class ApiDtos {
  public record CreateRequest(@NotBlank @Size(max=120) String fullName,@NotBlank @Size(max=160) String company,
    @NotBlank @Size(max=100) String businessType,@NotBlank @Size(max=100) String city,
    @Min(1) @Max(1000) int locations,@NotBlank @Email @Size(max=180) String email,
-   @NotBlank @Size(max=40) String phone,@NotBlank @Size(max=5000) String need) {
-  public QuoteRequest entity(){return new QuoteRequest(fullName.trim(),company.trim(),businessType.trim(),city.trim(),locations,email.trim(),phone.trim(),need.trim());}
+   @NotBlank @Size(max=40) String phone,@NotBlank @Size(max=5000) String need,
+   @Pattern(regexp="Virtual|Presencial|Por definir") String meeting) {
+  public CreateRequest {
+   fullName = clean(fullName); company = clean(company); businessType = clean(businessType);
+   city = clean(city); email = clean(email); phone = clean(phone); need = clean(need);
+   meeting = meeting == null ? "Por definir" : meeting;
+  }
+  private static String clean(String value) { return value == null ? null : value.strip(); }
+
+  public static CreateRequest from(QuoteRequest r) {
+   return new CreateRequest(r.getFullName(), r.getCompany(), r.getBusinessType(), r.getCity(),
+       r.getLocations(), r.getEmail(), r.getPhone(), r.getNeed(), r.getMeeting());
+  }
  }
- public record RequestView(UUID id,String fullName,String company,String businessType,String city,int locations,String email,String phone,String need,RequestStatus status,Instant createdAt) {
-  public static RequestView from(QuoteRequest r){return new RequestView(r.getId(),r.getFullName(),r.getCompany(),r.getBusinessType(),r.getCity(),r.getLocations(),r.getEmail(),r.getPhone(),r.getNeed(),r.getStatus(),r.getCreatedAt());}
+ public record RequestView(UUID id,String fullName,String company,String businessType,String city,int locations,String email,String phone,String need,String meeting,RequestStatus status,Instant createdAt) {
+  public static RequestView from(QuoteRequest r){return new RequestView(r,r.getStatus());}
+  public RequestView(QuoteRequest r, RequestStatus status) {
+   this(r.getId(), r.getFullName(), r.getCompany(), r.getBusinessType(), r.getCity(), r.getLocations(),
+       r.getEmail(), r.getPhone(), r.getNeed(), r.getMeeting(), status, r.getCreatedAt());
+  }
  }
  public record StatusChange(@NotNull RequestStatus status){}
  public record NoteInput(@NotBlank @Size(max=3000) String body){}

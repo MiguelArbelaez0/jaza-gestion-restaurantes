@@ -40,6 +40,42 @@ class JazaFlowIntegrationTest {
  private Map<String,Object> share(Map<String,Object> proposal){var headers=new HttpHeaders();headers.setBearerAuth(adminToken());var r=rest.postForEntity(base()+"/api/admin/proposals/"+proposal.get("id")+"/share",new HttpEntity<>(headers),Map.class);assertEquals(200,r.getStatusCode().value());return r.getBody();}
  private ResponseEntity<Map> accept(String shareToken){return rest.postForEntity(base()+"/api/public/proposals/"+shareToken+"/accept",Map.of(),Map.class);}
 
+ @Test void simultaneousSubmissionsProduceOneCompleteRequestInTheTeamPanel() throws Exception {
+  var form = new HashMap<>(requestBody());
+  form.put("meeting", "Presencial");
+  var headers = new HttpHeaders();
+  headers.set("Idempotency-Key", UUID.randomUUID().toString());
+  var entity = new HttpEntity<>(form, headers);
+  var gate = new CountDownLatch(1);
+  String url = base() + "/api/public/requests";
+  Callable<ResponseEntity<Map>> submit = () -> {
+   gate.await();
+   return rest.postForEntity(url, entity, Map.class);
+  };
+  try (var pool = Executors.newFixedThreadPool(2)) {
+   var first = pool.submit(submit);
+   var second = pool.submit(submit);
+   gate.countDown();
+   var receipt = first.get(15, TimeUnit.SECONDS);
+   var retry = second.get(15, TimeUnit.SECONDS);
+   assertEquals(HttpStatus.CREATED, receipt.getStatusCode());
+   assertEquals(HttpStatus.CREATED, retry.getStatusCode());
+   assertEquals(receipt.getBody(), retry.getBody());
+   var team = rest.exchange(base()+"/api/admin/requests?status=NUEVA", HttpMethod.GET,
+       new HttpEntity<>(auth()), List.class);
+   assertEquals(HttpStatus.OK, team.getStatusCode());
+   var rows = ((List<?>) team.getBody()).stream().map(row -> (Map<?,?>) row)
+       .filter(row -> form.get("email").equals(row.get("email"))).toList();
+   assertEquals(List.of(receipt.getBody()), rows);
+   form.forEach((field, value) -> assertEquals(value, receipt.getBody().get(field), field));
+   assertEquals("NUEVA", receipt.getBody().get("status"));
+  }
+  form.put("company", "Otro negocio");
+  var conflict = rest.postForEntity(url, entity, Map.class);
+  assertEquals(HttpStatus.CONFLICT, conflict.getStatusCode());
+  assertFalse(conflict.getBody().containsKey("email"));
+ }
+
  @Test void completeJourneyAndConcurrentAcceptCreatesOneAdvisory() throws Exception {
   var request=createRequest();var proposal=share(createProposal(request,LocalDate.now().plusDays(10)));
   var publicView=rest.getForEntity(base()+"/api/public/proposals/"+proposal.get("shareToken"),Map.class);

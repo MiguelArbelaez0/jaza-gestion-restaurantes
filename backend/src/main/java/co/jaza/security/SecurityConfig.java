@@ -18,5 +18,5 @@ public class SecurityConfig {
        .anyRequest().authenticated())
    .addFilterBefore(jwt,UsernamePasswordAuthenticationFilter.class).build();
  }
- @Bean CorsConfigurationSource cors(@Value("${app.frontend-url}") String url){var c=new CorsConfiguration();c.setAllowedOrigins(List.of(url));c.setAllowedMethods(List.of("GET","POST","PUT","OPTIONS"));c.setAllowedHeaders(List.of("Authorization","Content-Type"));var s=new UrlBasedCorsConfigurationSource();s.registerCorsConfiguration("/**",c);return s;}
+ @Bean CorsConfigurationSource cors(@Value("${app.frontend-url}") String url){var c=new CorsConfiguration();c.setAllowedOrigins(List.of(url));c.setAllowedMethods(List.of("GET","POST","PUT","OPTIONS"));c.setAllowedHeaders(List.of("Authorization","Content-Type","Idempotency-Key"));var s=new UrlBasedCorsConfigurationSource();s.registerCorsConfiguration("/**",c);return s;}
 }

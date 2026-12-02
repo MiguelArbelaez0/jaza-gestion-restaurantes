@@ -30,6 +30,11 @@ export class RequestComponent implements OnInit {
   readonly whatsappNumber = signal('');
   readonly contactUnavailable = signal(false);
   readonly showLongMessage = signal(false);
+  readonly saving = signal(false);
+  readonly saved = signal(false);
+  readonly saveError = signal('');
+  readonly keyConflict = signal(false);
+  private submissionKey: string | undefined = history.state?.jazaSubmissionKey;
   attempted = false;
 
   ngOnInit() {
@@ -63,10 +68,43 @@ export class RequestComponent implements OnInit {
     ].join('\n');
   }
 
-  openWhatsApp() {
+  submitRequest() {
+    if (this.saving() || this.saved()) return;
     this.attempted = true;
-    if (this.form.invalid || !this.whatsappNumber()) return;
+    if (this.form.invalid) return;
+    if (!this.submissionKey) {
+      this.submissionKey = crypto.randomUUID();
+      history.replaceState({...history.state, jazaSubmissionKey: this.submissionKey}, '');
+    }
+    this.saving.set(true);
+    this.saveError.set('');
+    const data = this.form.getRawValue();
+    this.form.disable();
+    this.api.submitRequest(data, this.submissionKey).subscribe({
+      next: () => {
+        this.saved.set(true);
+        this.saving.set(false);
+        if (this.whatsappNumber()) this.openWhatsApp();
+      },
+      error: error => {
+        this.saving.set(false);
+        this.form.enable();
+        this.keyConflict.set(error.status === 409);
+        this.saveError.set(error.status === 409
+          ? 'La solicitud anterior ya está registrada. Puedes enviar estos datos como una nueva consulta.'
+          : 'No pudimos confirmar el registro. Tus datos siguen aquí. Vuelve a intentarlo.');
+      },
+    });
+  }
 
+  submitAsNew() {
+    this.submissionKey = undefined;
+    this.keyConflict.set(false);
+    this.submitRequest();
+  }
+
+  openWhatsApp() {
+    if (!this.saved() || !this.whatsappNumber()) return;
     const url = `https://wa.me/${this.whatsappNumber()}?text=${encodeURIComponent(this.message)}`;
     // Para mensajes extensos, evita que un intermediario rechace o trunque la URL.
     if (url.length > 8000) {

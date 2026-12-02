@@ -14,7 +14,17 @@ import java.util.*;
 public class JazaService {
  private final QuoteRequestRepository requests; private final InternalNoteRepository notes; private final ProposalRepository proposals; private final AdvisoryRepository advisories;
  public JazaService(QuoteRequestRepository requests,InternalNoteRepository notes,ProposalRepository proposals,AdvisoryRepository advisories){this.requests=requests;this.notes=notes;this.proposals=proposals;this.advisories=advisories;}
- @Transactional public RequestView createRequest(CreateRequest input){return RequestView.from(requests.save(input.entity()));}
+ @Transactional
+ public RequestView createRequest(CreateRequest input, UUID submissionKey) {
+  UUID key = submissionKey == null ? UUID.randomUUID() : submissionKey;
+  int inserted = requests.insertSubmission(key, input);
+  QuoteRequest stored = requests.findBySubmissionKey(key).orElseThrow();
+  if (inserted == 0 && !input.equals(CreateRequest.from(stored))) {
+   throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta solicitud ya se registró con otros datos.");
+  }
+  // El comprobante público refleja la recepción, incluso si el equipo cambió el estado después.
+  return new RequestView(stored, RequestStatus.NUEVA);
+ }
  @Transactional(readOnly=true) public List<RequestView> listRequests(RequestStatus status){return requests.findAllByOrderByCreatedAtDesc().stream().filter(r->status==null||r.getStatus()==status).map(RequestView::from).toList();}
  @Transactional public RequestView setStatus(UUID id,StatusChange input){var r=requests.findById(id).orElseThrow(()->new EntityNotFoundException("Solicitud no encontrada"));r.setStatus(input.status());return RequestView.from(r);}
  @Transactional(readOnly=true) public List<NoteView> listNotes(UUID id){if(!requests.existsById(id))throw new EntityNotFoundException("Solicitud no encontrada");return notes.findAllByRequest_IdOrderByCreatedAtDesc(id).stream().map(NoteView::from).toList();}
