@@ -14,14 +14,14 @@ spring:
   jackson:
     time-zone: America/Bogota
 server:
-  port: 8080
+  port: ${PORT:8080}
   error:
     include-message: always
 app:
   jwt-secret: ${JWT_SECRET}
   admin-username: ${JAZA_ADMIN_USERNAME}
   admin-password: ${JAZA_ADMIN_PASSWORD}
-  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+  frontend-url: ${FRONTEND_URL:${RENDER_EXTERNAL_URL:http://localhost:4200}}
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

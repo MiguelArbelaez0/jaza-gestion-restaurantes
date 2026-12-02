@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: jaza-gestion-restaurantes
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /index.html
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: RENDER_POSTGRES_URL
+        fromDatabase:
+          name: jaza-postgres
+          property: connectionString
+      - key: DB_USERNAME
+        fromDatabase:
+          name: jaza-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: jaza-postgres
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JAZA_ADMIN_USERNAME
+        value: equipo
+      - key: JAZA_ADMIN_PASSWORD
+        generateValue: true
+
+databases:
+  - name: jaza-postgres
+    plan: free
+    region: virginia
+    postgresMajorVersion: "16"
+    databaseName: jaza
+    ipAllowList: []

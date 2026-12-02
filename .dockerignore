@@ -1,0 +1,12 @@
+**
+!frontend/package*.json
+!frontend/angular.json
+!frontend/tsconfig*.json
+!frontend/src/
+!frontend/src/**
+!frontend/public/
+!frontend/public/**
+!backend/pom.xml
+!backend/src/
+!backend/src/**
+!deploy/render-start.sh

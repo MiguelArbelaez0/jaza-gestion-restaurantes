@@ -129,6 +129,16 @@ npm run build
 
 El workflow de GitHub Actions ejecuta ambas verificaciones en cambios a `main`, `develop` y ramas `feature/**`, y en pull requests hacia las ramas principales.
 
+## Demo en Render
+
+En Render, el Dockerfile de la raíz compila Angular y lo incluye en el servidor Spring Boot. El portal, la API REST y Swagger comparten la misma dirección HTTPS. PostgreSQL se ejecuta como una base administrada en la misma región.
+
+1. En el panel de Render, abre **New → Blueprint**, conecta este repositorio y selecciona la rama `main`.
+2. Revisa que el plan muestre un servicio web Docker y una base PostgreSQL, ambos con plan `free`. Pulsa **Deploy Blueprint**.
+3. Cuando el servicio esté `Live`, abre su URL. En `/equipo`, usa el usuario `equipo` y la contraseña generada en **Environment → JAZA_ADMIN_PASSWORD**. Swagger está disponible en `/swagger-ui.html`.
+
+El plan gratuito de PostgreSQL vence a los 30 días. Para guardar solicitudes reales, elige una base duradera con copias de seguridad.
+
 ## Estructura de ramas y versión
 
 - `main`: versión estable publicada.
