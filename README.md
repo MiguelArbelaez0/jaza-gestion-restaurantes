@@ -18,15 +18,16 @@ La demo está publicada en Render y utiliza servicios y registros de ejemplo. Pa
 
 ## Entrar a JAZA en línea
 
-### Acceso de administración para el equipo
+| Recurso | Dirección en Render |
+| --- | --- |
+| Sitio público | [jaza-gestion-restaurantes.onrender.com](https://jaza-gestion-restaurantes.onrender.com/) |
+| Solicitar cotización | [jaza-gestion-restaurantes.onrender.com/solicitar](https://jaza-gestion-restaurantes.onrender.com/solicitar) |
+| **Iniciar sesión como equipo de JAZA** | [jaza-gestion-restaurantes.onrender.com/equipo](https://jaza-gestion-restaurantes.onrender.com/equipo) |
+| Panel de solicitudes y asesorías (sesión iniciada) | [jaza-gestion-restaurantes.onrender.com/panel](https://jaza-gestion-restaurantes.onrender.com/panel) |
+| Swagger UI | [jaza-gestion-restaurantes.onrender.com/swagger-ui/index.html](https://jaza-gestion-restaurantes.onrender.com/swagger-ui/index.html) |
+| OpenAPI JSON | [jaza-gestion-restaurantes.onrender.com/v3/api-docs](https://jaza-gestion-restaurantes.onrender.com/v3/api-docs) |
 
-Para revisar solicitudes o asesorías, inicia sesión con el usuario `equipo` y la contraseña del equipo en [jaza-gestion-restaurantes.onrender.com/equipo](https://jaza-gestion-restaurantes.onrender.com/equipo). Si ya iniciaste sesión en ese navegador, puedes [abrir el panel directamente](https://jaza-gestion-restaurantes.onrender.com/panel).
-
-Si administras el despliegue y necesitas la contraseña, abre el servicio `jaza-gestion-restaurantes` en Render, entra en **Environment** y pulsa **Copy value** junto a `JAZA_ADMIN_PASSWORD`. Pega ese valor en el campo **Contraseña** del acceso del equipo.
-
-### Acceso para clientes
-
-Puedes [visitar el portal de JAZA](https://jaza-gestion-restaurantes.onrender.com/) o [solicitar una cotización sin crear cuenta](https://jaza-gestion-restaurantes.onrender.com/solicitar). Para consultar o aceptar una propuesta, abre el enlace privado que te envió el equipo.
+Para ingresar al panel, usa el usuario `equipo` y la contraseña del equipo. Si administras el despliegue y necesitas la contraseña, abre el servicio `jaza-gestion-restaurantes` en Render, entra en **Environment** y pulsa **Copy value** junto a `JAZA_ADMIN_PASSWORD`. Pega ese valor en el campo **Contraseña** del acceso del equipo.
 
 ## Recorrido que cubre
 
@@ -88,8 +89,6 @@ flowchart TB
 | Pruebas de integración | JUnit y Testcontainers |
 | Integración continua | GitHub Actions |
 
-La API publicada se puede consultar en [Swagger UI](https://jaza-gestion-restaurantes.onrender.com/swagger-ui/index.html) o en la [especificación OpenAPI en JSON](https://jaza-gestion-restaurantes.onrender.com/v3/api-docs).
-
 ## Ejecutar la demo local
 
 Requisitos: Git, Docker Desktop con Docker Compose y puertos `4200`, `5432` y `8080` disponibles.
@@ -106,16 +105,7 @@ Edita `.env` antes de iniciar. Define credenciales locales propias, una contrase
 docker compose up --build
 ```
 
-Estas direcciones de `localhost` funcionan en el equipo donde ejecutaste Docker Compose.
-
-| Recurso | Dirección |
-| --- | --- |
-| Sitio público y formulario | [Inicio](http://localhost:4200) · [Solicitar cotización](http://localhost:4200/solicitar) |
-| Panel del equipo | [http://localhost:4200/equipo](http://localhost:4200/equipo) |
-| Swagger UI | [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) |
-| OpenAPI JSON | [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs) |
-
-El usuario y la contraseña del panel son los valores que configuraste en `JAZA_ADMIN_USERNAME` y `JAZA_ADMIN_PASSWORD` dentro de `.env`. La semilla de demostración es ficticia y no representa clientes reales.
+Docker expone el portal en el puerto `4200` de tu equipo y la API en el `8080`. Para entrar al panel de tu instalación local, usa los valores de `JAZA_ADMIN_USERNAME` y `JAZA_ADMIN_PASSWORD` de tu archivo `.env`.
 
 Para apagar los servicios:
 
