@@ -14,7 +14,24 @@ import java.util.*;
 @RestController
 public class ApiController {
  private final JazaService service;private final JwtService jwt;private final String username,password;
- public ApiController(JazaService service,JwtService jwt,@Value("${app.admin-username}")String username,@Value("${app.admin-password}")String password){this.service=service;this.jwt=jwt;this.username=username;this.password=password;}
+ private final String whatsappNumber;
+
+ public ApiController(JazaService service, JwtService jwt, @Value("${app.admin-username}") String username,
+                      @Value("${app.admin-password}") String password, @Value("${app.whatsapp-number}") String whatsappNumber) {
+  this.service = service;
+  this.jwt = jwt;
+  this.username = username;
+  this.password = password;
+  this.whatsappNumber = whatsappNumber.strip();
+ }
+
+ @GetMapping("/api/public/contact")
+ public ResponseEntity<PublicContact> contact() {
+  if (!whatsappNumber.matches("[1-9][0-9]{7,14}")) {
+   return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+  }
+  return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new PublicContact(whatsappNumber));
+ }
  @PostMapping("/api/auth/login") public AuthView login(@Valid @RequestBody AuthInput input){
   boolean userOk=MessageDigest.isEqual(username.getBytes(StandardCharsets.UTF_8),input.username().getBytes(StandardCharsets.UTF_8));
   boolean passOk=MessageDigest.isEqual(password.getBytes(StandardCharsets.UTF_8),input.password().getBytes(StandardCharsets.UTF_8));

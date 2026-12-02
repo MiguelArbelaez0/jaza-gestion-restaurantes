@@ -7,7 +7,7 @@ import { Advisory, ClientProposal, InternalNote, Proposal, QuoteRequest, Request
 export class ApiService {
   private http = inject(HttpClient);
   login(username: string, password: string) { return this.http.post<{token:string;username:string}>('/api/auth/login', {username,password}); }
-  submitRequest(data: Omit<QuoteRequest,'id'|'status'|'createdAt'>) { return this.http.post<QuoteRequest>('/api/public/requests', data); }
+  publicContact() { return this.http.get<{whatsappNumber: string}>('/api/public/contact'); }
   listRequests(status?: RequestStatus | ''): Observable<QuoteRequest[]> {
     const params = status ? new HttpParams().set('status',status) : undefined;
     return this.http.get<QuoteRequest[]>('/api/admin/requests', {params});

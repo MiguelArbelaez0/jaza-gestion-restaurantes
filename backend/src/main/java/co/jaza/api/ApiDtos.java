@@ -8,6 +8,7 @@ import java.util.*;
 
 public final class ApiDtos {
  private ApiDtos(){}
+ public record PublicContact(String whatsappNumber) {}
  public record CreateRequest(@NotBlank @Size(max=120) String fullName,@NotBlank @Size(max=160) String company,
    @NotBlank @Size(max=100) String businessType,@NotBlank @Size(max=100) String city,
    @Min(1) @Max(1000) int locations,@NotBlank @Email @Size(max=180) String email,

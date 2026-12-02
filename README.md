@@ -12,7 +12,7 @@
 
 JAZA asesora a restaurantes y empresas del sector gastronómico en la gestión de su negocio. En el portal, un restaurante puede contar qué necesita, recibir una propuesta a la medida y decidir si quiere iniciar la asesoría.
 
-**La primera reunión es gratuita.** Tú eliges si la prefieres virtual o presencial. Puedes indicar tu preferencia en el campo «¿Qué necesitas resolver?» y el equipo te contacta para acordar la fecha. Si decides continuar, JAZA te presenta el alcance y el precio de la asesoría antes de que la aceptes.
+**La primera reunión es gratuita.** En el formulario puedes elegir si la prefieres virtual o presencial, o dejarlo por definir. Pulsa **Continuar en WhatsApp**, revisa el mensaje y pulsa **Enviar** en el chat para que JAZA reciba tu consulta. Si decides continuar, JAZA te presenta el alcance y el precio de la asesoría.
 
 La demo está publicada en Render y utiliza servicios y registros de ejemplo. Para explorar el formulario, usa datos ficticios.
 
@@ -33,9 +33,9 @@ Para ingresar al panel, usa el usuario `equipo` y la contraseña del equipo. Si 
 
 ```mermaid
 flowchart LR
-    A[Cliente envía solicitud] --> B[Equipo JAZA revisa y agrega notas privadas]
-    B --> R[Primera reunión gratuita]
-    R --> C[JAZA prepara y comparte propuesta]
+    A[Cliente completa el formulario] --> W[Revisa y envía su mensaje por WhatsApp]
+    W --> R[El cliente y JAZA acuerdan la primera reunión gratuita]
+    B[Solicitud registrada en el panel] --> C[JAZA prepara y comparte propuesta]
     C --> D{Decisión del cliente}
     D -->|Pide ajustes| C
     D -->|Acepta versión vigente| E[Se registra una asesoría]
@@ -44,7 +44,7 @@ flowchart LR
 
 ### Para clientes
 
-- Conocen los servicios y envían una solicitud de cotización sin crear una cuenta.
+- Conocen los servicios y solicitan una cotización por WhatsApp sin crear una cuenta en JAZA. El formulario prepara el mensaje en el navegador. Las consultas enviadas por este canal se atienden en el chat y no se guardan automáticamente en el panel.
 - Consultan la propuesta mediante un enlace privado.
 - Aceptan la versión vigente o solicitan ajustes.
 - No pueden aceptar una propuesta vencida o reemplazada.
@@ -100,6 +100,8 @@ Copy-Item .env.example .env
 ```
 
 Edita `.env` antes de iniciar. Define credenciales locales propias, una contraseña de base de datos igual en `POSTGRES_PASSWORD` y `DB_PASSWORD`, y un `JWT_SECRET` aleatorio de al menos 32 caracteres. No uses credenciales de clientes ni contraseñas reales de producción.
+
+Configura `JAZA_WHATSAPP_NUMBER` con el número que recibirá las consultas, incluido el código de país y escrito solo con dígitos. Para cambiar el destinatario en el sitio publicado, actualiza la misma variable en **Environment** del servicio web de Render y aplica el cambio con un despliegue. El número de contacto es visible para quien abra el chat.
 
 ```powershell
 docker compose up --build

@@ -1,21 +1,78 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
-@Component({selector:'app-request',standalone:true,imports:[CommonModule,ReactiveFormsModule,RouterLink],template:`
-<div class="form-page"><header class="topbar form-nav"><a class="brand" routerLink="/"><span class="brand-mark">J</span><span>JAZA<small>CONSULTORÍA GASTRONÓMICA</small></span></a><a routerLink="/" class="back-link">← Volver al inicio</a></header><main class="form-layout wrap"><aside class="form-aside"><div class="eyebrow"><span class="eyebrow-dot"></span> PRIMERA CONVERSACIÓN</div><h1>Hablemos de<br><em>tu negocio.</em></h1><p>Cuéntanos un poco sobre lo que tienes en mente. Revisaremos tu solicitud y el equipo de JAZA se pondrá en contacto contigo.</p><div class="aside-note"><span>✳</span><div><b>Sin crear una cuenta.</b><br>Solo necesitamos conocerte para empezar.</div></div><div class="aside-art"><div class="aside-plate"></div><span class="aside-leaf">✳</span><span class="aside-dot"></span></div></aside><section class="form-card"><div class="form-heading"><span class="form-step">01 <i>—</i> 01</span><h2>Cuéntanos de ti</h2><p>Los campos con <b>*</b> son obligatorios.</p></div><form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <div class="field-row"><label>Tu nombre *<input formControlName="fullName" placeholder="Ej. Laura Gómez" autocomplete="name"></label><label>Nombre del negocio *<input formControlName="company" placeholder="Ej. Casa Nativa" autocomplete="organization"></label></div>
-  <div class="field-row"><label>Tipo de negocio *<select formControlName="businessType"><option value="" disabled>Selecciona una opción</option><option>Restaurante</option><option>Cafetería</option><option>Panadería o pastelería</option><option>Hotel o alojamiento</option><option>Empresa del sector</option><option>Otro</option></select></label><label>Ciudad *<input formControlName="city" placeholder="Ej. Bogotá"></label></div>
-  <div class="field-row"><label>Número de sedes *<input type="number" min="1" formControlName="locations" placeholder="1"></label><label>Correo electrónico *<input type="email" formControlName="email" placeholder="tu@negocio.com" autocomplete="email"></label></div>
-  <div class="field-row"><label>Teléfono o WhatsApp *<input formControlName="phone" placeholder="+57 300 000 0000" autocomplete="tel"></label><span class="field-spacer"></span></div>
-  <label>¿Qué necesitas resolver? *<textarea rows="5" formControlName="need" placeholder="Cuéntanos sobre tu negocio, qué te gustaría mejorar y cualquier detalle que nos ayude a entenderte..."></textarea></label>
-  <div class="form-error" *ngIf="error">{{error}}</div><div class="form-success" *ngIf="sent"><span>✓</span><div><b>¡Recibimos tu solicitud!</b><br>Gracias por escribirnos. El equipo de JAZA revisará la información y se pondrá en contacto contigo.</div></div>
-  <div class="form-submit"><span>Tu información se usa únicamente para atender esta solicitud.</span><button class="button button-dark" type="submit" [disabled]="form.invalid || loading || sent">{{loading ? 'Enviando…' : sent ? 'Solicitud enviada' : 'Enviar solicitud'}} <span>↗</span></button></div>
- </form></section></main><footer class="footer wrap"><span>© JAZA · Consultoría para Restaurantes</span><a routerLink="/">Volver al inicio</a></footer></div>`})
-export class RequestComponent {
-  private fb=inject(FormBuilder); private api=inject(ApiService);
-  form=this.fb.nonNullable.group({fullName:['',[Validators.required,Validators.maxLength(120)]],company:['',[Validators.required,Validators.maxLength(160)]],businessType:['',Validators.required],city:['',[Validators.required,Validators.maxLength(100)]],locations:[1,[Validators.required,Validators.min(1),Validators.max(1000)]],email:['',[Validators.required,Validators.email]],phone:['',[Validators.required,Validators.maxLength(40)]],need:['',[Validators.required,Validators.maxLength(5000)]]});
-  loading=false;sent=false;error='';
-  submit(){if(this.form.invalid){this.form.markAllAsTouched();return;}this.loading=true;this.error='';this.api.submitRequest(this.form.getRawValue()).subscribe({next:()=>{this.loading=false;this.sent=true;this.form.disable();},error:e=>{this.loading=false;this.error=e.error?.message||'No pudimos enviar tu solicitud. Intenta de nuevo.';}});}
+
+@Component({
+  selector: 'app-request',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink],
+  templateUrl: './request.component.html',
+  styles: `
+    .form-submit p { flex: 1; margin: 0; color: var(--ink); font-size: .875rem; line-height: 1.5; }
+  `,
+})
+export class RequestComponent implements OnInit {
+  private readonly api = inject(ApiService);
+  private readonly requiredText = [Validators.required, Validators.pattern(/\S/)];
+  readonly form = inject(FormBuilder).nonNullable.group({
+    fullName: ['', [...this.requiredText, Validators.maxLength(120)]],
+    company: ['', [...this.requiredText, Validators.maxLength(160)]],
+    businessType: ['', Validators.required],
+    city: ['', [...this.requiredText, Validators.maxLength(100)]],
+    locations: [1, [Validators.required, Validators.min(1), Validators.max(1000), Validators.pattern(/^\d+$/)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(180)]],
+    phone: ['', [...this.requiredText, Validators.maxLength(40)]],
+    meeting: ['Por definir'],
+    need: ['', [...this.requiredText, Validators.maxLength(5000)]],
+  });
+
+  readonly whatsappNumber = signal('');
+  readonly contactUnavailable = signal(false);
+  readonly showLongMessage = signal(false);
+  attempted = false;
+
+  ngOnInit() {
+    this.loadContact();
+  }
+
+  loadContact() {
+    this.contactUnavailable.set(false);
+    this.api.publicContact().subscribe({
+      next: contact => this.whatsappNumber.set(contact.whatsappNumber),
+      error: () => this.contactUnavailable.set(true),
+    });
+  }
+
+  get message(): string {
+    const data = this.form.getRawValue();
+    return [
+      'Hola, equipo JAZA. Quisiera solicitar una cotización.',
+      '',
+      `Nombre: ${data.fullName.trim()}`,
+      `Negocio: ${data.company.trim()}`,
+      `Tipo de negocio: ${data.businessType}`,
+      `Ciudad: ${data.city.trim()}`,
+      `Número de sedes: ${data.locations}`,
+      `Correo: ${data.email.trim()}`,
+      `Teléfono de contacto: ${data.phone.trim()}`,
+      `Primera reunión gratuita: ${data.meeting}`,
+      '',
+      'Lo que necesito:',
+      data.need.trim(),
+    ].join('\n');
+  }
+
+  openWhatsApp() {
+    this.attempted = true;
+    if (this.form.invalid || !this.whatsappNumber()) return;
+
+    const url = `https://wa.me/${this.whatsappNumber()}?text=${encodeURIComponent(this.message)}`;
+    // Para mensajes extensos, evita que un intermediario rechace o trunque la URL.
+    if (url.length > 8000) {
+      this.showLongMessage.set(true);
+      return;
+    }
+    window.location.assign(url);
+  }
 }

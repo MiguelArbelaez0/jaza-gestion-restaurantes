@@ -18,7 +18,7 @@ import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Testcontainers(disabledWithoutDocker=true)
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT, properties="app.whatsapp-number=12025550142")
 class JazaFlowIntegrationTest {
  @Container static final PostgreSQLContainer<?> postgres=new PostgreSQLContainer<>("postgres:16-alpine").withDatabaseName("jaza_test").withUsername("test").withPassword("test");
  @DynamicPropertySource static void db(DynamicPropertyRegistry registry){registry.add("spring.datasource.url",postgres::getJdbcUrl);registry.add("spring.datasource.username",postgres::getUsername);registry.add("spring.datasource.password",postgres::getPassword);registry.add("app.jwt-secret",()->"integration-test-secret-key-with-at-least-32-bytes");registry.add("app.admin-username",()->"equipo");registry.add("app.admin-password",()->"clave-test-segura");}
@@ -26,6 +26,11 @@ class JazaFlowIntegrationTest {
  @Autowired TestRestTemplate rest;
 
  private String base(){return "http://localhost:"+port;}
+ @Test void publicContactReturnsOnlyTheConfiguredWhatsAppNumber() {
+  var response = rest.getForEntity(base() + "/api/public/contact", Map.class);
+  assertEquals(HttpStatus.OK, response.getStatusCode());
+  assertEquals(Map.of("whatsappNumber", "12025550142"), response.getBody());
+ }
  private String adminToken(){var response=rest.postForEntity(base()+"/api/auth/login",Map.of("username","equipo","password","clave-test-segura"),Map.class);assertEquals(200,response.getStatusCode().value());return (String)response.getBody().get("token");}
  private HttpHeaders auth(){var h=new HttpHeaders();h.setBearerAuth(adminToken());h.setContentType(MediaType.APPLICATION_JSON);return h;}
  private Map<String,Object> requestBody(){String id=UUID.randomUUID().toString();return Map.of("fullName","Cliente Prueba","company","Restaurante Prueba","businessType","Restaurante","city","Bogotá","locations",1,"email","prueba-"+id+"@example.com","phone","+57 300 000 0000","need","Mejorar operación y revisar costos");}

@@ -21,6 +21,7 @@ app:
   jwt-secret: ${JWT_SECRET}
   admin-username: ${JAZA_ADMIN_USERNAME}
   admin-password: ${JAZA_ADMIN_PASSWORD}
+  whatsapp-number: ${JAZA_WHATSAPP_NUMBER:}
   frontend-url: ${FRONTEND_URL:${RENDER_EXTERNAL_URL:http://localhost:4200}}
 springdoc:
   swagger-ui:

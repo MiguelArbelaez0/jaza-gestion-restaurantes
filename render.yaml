@@ -28,6 +28,8 @@ services:
         value: equipo
       - key: JAZA_ADMIN_PASSWORD
         generateValue: true
+      - key: JAZA_WHATSAPP_NUMBER
+        sync: false
 
 databases:
   - name: jaza-postgres
