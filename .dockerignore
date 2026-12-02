@@ -10,3 +10,5 @@
 !backend/src/
 !backend/src/**
 !deploy/render-start.sh
+!deploy/copy-postgres.sh
+!deploy/migration-manifest.sql
