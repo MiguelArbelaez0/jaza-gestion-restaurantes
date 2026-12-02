@@ -3,13 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="https://jaza-gestion-restaurantes.onrender.com/"><strong>Abrir la demo</strong></a> ·
-  <a href="https://jaza-gestion-restaurantes.onrender.com/solicitar">Solicitar cotización</a> ·
-  <a href="https://jaza-gestion-restaurantes.onrender.com/equipo">Acceso del equipo</a> ·
-  <a href="https://jaza-gestion-restaurantes.onrender.com/swagger-ui.html">Swagger UI</a>
-</p>
-
-<p align="center">
   <a href="https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-53765b?logo=openjdk&logoColor=white">
   <img alt="Angular" src="https://img.shields.io/badge/Angular-20-b34b48?logo=angular&logoColor=white">
@@ -22,6 +15,18 @@ JAZA asesora a restaurantes y empresas del sector gastronómico en la gestión d
 **La primera reunión es gratuita.** Tú eliges si la prefieres virtual o presencial. Puedes indicar tu preferencia en el campo «¿Qué necesitas resolver?» y el equipo te contacta para acordar la fecha. Si decides continuar, JAZA te presenta el alcance y el precio de la asesoría antes de que la aceptes.
 
 La demo está publicada en Render y utiliza servicios y registros de ejemplo. Para explorar el formulario, usa datos ficticios.
+
+## Entrar a JAZA en línea
+
+### Acceso de administración para el equipo
+
+Para revisar solicitudes o asesorías, inicia sesión con el usuario `equipo` y la contraseña del equipo en [jaza-gestion-restaurantes.onrender.com/equipo](https://jaza-gestion-restaurantes.onrender.com/equipo). Si ya iniciaste sesión en ese navegador, puedes [abrir el panel directamente](https://jaza-gestion-restaurantes.onrender.com/panel).
+
+Si administras el despliegue y necesitas la contraseña, abre el servicio `jaza-gestion-restaurantes` en Render, entra en **Environment** y pulsa **Copy value** junto a `JAZA_ADMIN_PASSWORD`. Pega ese valor en el campo **Contraseña** del acceso del equipo.
+
+### Acceso para clientes
+
+Puedes [visitar el portal de JAZA](https://jaza-gestion-restaurantes.onrender.com/) o [solicitar una cotización sin crear cuenta](https://jaza-gestion-restaurantes.onrender.com/solicitar). Para consultar o aceptar una propuesta, abre el enlace privado que te envió el equipo.
 
 ## Recorrido que cubre
 
@@ -83,6 +88,8 @@ flowchart TB
 | Pruebas de integración | JUnit y Testcontainers |
 | Integración continua | GitHub Actions |
 
+La API publicada se puede consultar en [Swagger UI](https://jaza-gestion-restaurantes.onrender.com/swagger-ui/index.html) o en la [especificación OpenAPI en JSON](https://jaza-gestion-restaurantes.onrender.com/v3/api-docs).
+
 ## Ejecutar la demo local
 
 Requisitos: Git, Docker Desktop con Docker Compose y puertos `4200`, `5432` y `8080` disponibles.
@@ -99,7 +106,7 @@ Edita `.env` antes de iniciar. Define credenciales locales propias, una contrase
 docker compose up --build
 ```
 
-Cuando los servicios estén listos:
+Estas direcciones de `localhost` funcionan en el equipo donde ejecutaste Docker Compose.
 
 | Recurso | Dirección |
 | --- | --- |
@@ -142,9 +149,9 @@ npm run build
 
 El workflow de GitHub Actions ejecuta ambas verificaciones en cambios a `main`, `develop` y ramas `feature/**`, y en pull requests hacia las ramas principales.
 
-## Demo en Render
+## Desplegar una copia en Render
 
-En Render, el [Dockerfile de la raíz](Dockerfile) compila Angular y lo incluye en el servidor Spring Boot. El portal, la API REST y Swagger comparten la misma dirección HTTPS. El [Blueprint](render.yaml) conecta el servicio con PostgreSQL 16 por la red privada. La especificación de la API también está disponible en [OpenAPI JSON](https://jaza-gestion-restaurantes.onrender.com/v3/api-docs).
+En Render, el [Dockerfile de la raíz](Dockerfile) compila Angular y lo incluye en el servidor Spring Boot. El portal, la API REST y Swagger comparten la misma dirección HTTPS. El [Blueprint](render.yaml) conecta el servicio con PostgreSQL 16 por la red privada.
 
 1. En el panel de Render, abre **New → Blueprint**, conecta este repositorio y selecciona la rama `main`.
 2. Revisa que el plan muestre un servicio web Docker y una base PostgreSQL, ambos con plan `free`. Pulsa **Deploy Blueprint**.
