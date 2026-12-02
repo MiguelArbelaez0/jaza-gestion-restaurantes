@@ -3,8 +3,10 @@
 </p>
 
 <p align="center">
-  <strong>Del primer contacto a una asesoría en marcha.</strong><br>
-  Un portal para organizar solicitudes, presentar propuestas y comenzar cada acompañamiento con claridad.
+  <a href="https://jaza-gestion-restaurantes.onrender.com/"><strong>Abrir la demo</strong></a> ·
+  <a href="https://jaza-gestion-restaurantes.onrender.com/solicitar">Solicitar cotización</a> ·
+  <a href="https://jaza-gestion-restaurantes.onrender.com/equipo">Acceso del equipo</a> ·
+  <a href="https://jaza-gestion-restaurantes.onrender.com/swagger-ui.html">Swagger UI</a>
 </p>
 
 <p align="center">
@@ -15,18 +17,21 @@
   <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-1.0.0-b08062">
 </p>
 
-JAZA | Consultoría para Restaurantes es un portal de gestión para acompañar el proceso comercial de una consultoría gastronómica: desde una solicitud pública, pasando por la propuesta y su aceptación, hasta el registro del inicio de la asesoría.
+JAZA asesora a restaurantes y empresas del sector gastronómico en la gestión de su negocio. En el portal, un restaurante puede contar qué necesita, recibir una propuesta a la medida y decidir si quiere iniciar la asesoría.
 
-> **Estado:** versión 1.0.0. El código está publicado en GitHub; la demo se ejecuta localmente y no está desplegada en internet. Los servicios y registros incluidos son ejemplos ficticios para demostración.
+**La primera reunión es gratuita.** Tú eliges si la prefieres virtual o presencial. Puedes indicar tu preferencia en el campo «¿Qué necesitas resolver?» y el equipo te contacta para acordar la fecha. Si decides continuar, JAZA te presenta el alcance y el precio de la asesoría antes de que la aceptes.
+
+La demo está publicada en Render y utiliza servicios y registros de ejemplo. Para explorar el formulario, usa datos ficticios.
 
 ## Recorrido que cubre
 
 ```mermaid
 flowchart LR
     A[Cliente envía solicitud] --> B[Equipo JAZA revisa y agrega notas privadas]
-    B --> C[JAZA prepara y comparte propuesta]
+    B --> R[Primera reunión gratuita]
+    R --> C[JAZA prepara y comparte propuesta]
     C --> D{Decisión del cliente}
-    D -->|Pide ajustes| B
+    D -->|Pide ajustes| C
     D -->|Acepta versión vigente| E[Se registra una asesoría]
     E --> F[Panel muestra alcance y entregables acordados]
 ```
@@ -43,10 +48,16 @@ flowchart LR
 - Inicia sesión en el panel para filtrar solicitudes y actualizar su estado.
 - Guarda notas internas que solo se muestran en el espacio del equipo.
 - Define manualmente alcance, entregables, plazo, precio, moneda y vigencia para cada propuesta.
-- Comparte un enlace privado y conserva las versiones anteriores cuando modifica una propuesta compartida.
+- Copia el enlace privado para enviarlo por WhatsApp o correo. Si modifica una propuesta compartida, el portal conserva las versiones anteriores.
 - Consulta las asesorías iniciadas y los entregables que fueron aceptados.
 
 La aceptación registra la fecha, vincula la asesoría con la solicitud y la versión exacta aceptada, y evita crear más de una asesoría para una misma solicitud.
+
+### El portal en imágenes
+
+El **Bistró Arrayán Demo** quiere revisar el costo de tres platos de su menú. Estas capturas reales siguen el mismo caso ficticio: [solicitud del restaurante](.github/assets/solicitud-demo.png), propuesta y [asesoría iniciada](.github/assets/asesoria-demo.png). El importe y los entregables corresponden a este ejemplo.
+
+![Propuesta del Bistró Arrayán Demo con alcance, entregables, plazo, precio y opciones para aceptar o pedir ajustes](.github/assets/decision-demo.png)
 
 ### Fuera del alcance de esta versión
 
@@ -58,7 +69,7 @@ Pagos, facturación, agenda, notificaciones automáticas y seguimiento detallado
 flowchart TB
     C[Cliente / equipo JAZA<br>Angular + TypeScript] -->|API REST / JSON| A[Spring Boot<br>Spring Security · JPA]
     A -->|JDBC| D[(PostgreSQL)]
-    D -. migraciones .-> F[Flyway]
+    F[Flyway] -->|Aplica migraciones| D
     T[JUnit + Testcontainers] -. integración .-> A
 ```
 
@@ -92,7 +103,7 @@ Cuando los servicios estén listos:
 
 | Recurso | Dirección |
 | --- | --- |
-| Sitio público y formulario | [http://localhost:4200](http://localhost:4200) |
+| Sitio público y formulario | [Inicio](http://localhost:4200) · [Solicitar cotización](http://localhost:4200/solicitar) |
 | Panel del equipo | [http://localhost:4200/equipo](http://localhost:4200/equipo) |
 | Swagger UI | [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) |
 | OpenAPI JSON | [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs) |
@@ -119,6 +130,8 @@ Pruebas de backend, incluidas las pruebas de integración con Testcontainers (re
 mvn -f backend/pom.xml test
 ```
 
+La [suite de integración](backend/src/test/java/co/jaza/JazaFlowIntegrationTest.java) comprueba que dos aceptaciones simultáneas crean una sola asesoría, que las propuestas vencidas o reemplazadas no se pueden aceptar y que las notas del equipo requieren autenticación.
+
 Compilación de producción del frontend:
 
 ```powershell
@@ -131,20 +144,20 @@ El workflow de GitHub Actions ejecuta ambas verificaciones en cambios a `main`, 
 
 ## Demo en Render
 
-En Render, el Dockerfile de la raíz compila Angular y lo incluye en el servidor Spring Boot. El portal, la API REST y Swagger comparten la misma dirección HTTPS. PostgreSQL se ejecuta como una base administrada en la misma región.
+En Render, el [Dockerfile de la raíz](Dockerfile) compila Angular y lo incluye en el servidor Spring Boot. El portal, la API REST y Swagger comparten la misma dirección HTTPS. El [Blueprint](render.yaml) conecta el servicio con PostgreSQL 16 por la red privada. La especificación de la API también está disponible en [OpenAPI JSON](https://jaza-gestion-restaurantes.onrender.com/v3/api-docs).
 
 1. En el panel de Render, abre **New → Blueprint**, conecta este repositorio y selecciona la rama `main`.
 2. Revisa que el plan muestre un servicio web Docker y una base PostgreSQL, ambos con plan `free`. Pulsa **Deploy Blueprint**.
-3. Cuando el servicio esté `Live`, abre su URL. En `/equipo`, usa el usuario `equipo` y la contraseña generada en **Environment → JAZA_ADMIN_PASSWORD**. Swagger está disponible en `/swagger-ui.html`.
+3. Cuando el servicio esté `Live`, abre su URL. Para ingresar en `/equipo`, el administrador del despliegue puede consultar `JAZA_ADMIN_USERNAME` y `JAZA_ADMIN_PASSWORD` en **Environment**.
 
-El plan gratuito de PostgreSQL vence a los 30 días. Para guardar solicitudes reales, elige una base duradera con copias de seguridad.
+El servicio gratuito puede tardar en responder después de un período de inactividad. La base PostgreSQL gratuita vence a los 30 días. Para guardar solicitudes reales, elige una base duradera con copias de seguridad. [Condiciones del plan gratuito de Render](https://render.com/docs/free)
 
 ## Estructura de ramas y versión
 
 - `main`: versión estable publicada.
 - `develop`: integración del trabajo siguiente.
 - `feature/*`: ramas de funcionalidades creadas desde `develop`.
-- `v1.0.0`: etiqueta local de la primera versión del flujo completo.
+- [`v1.0.0`](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/tree/v1.0.0): etiqueta de la primera versión del flujo completo. La configuración de Render está en `main`.
 
 ## Antes de usarlo con clientes reales
 
