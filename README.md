@@ -137,7 +137,7 @@ npm ci
 npm run build
 ```
 
-El workflow de GitHub Actions ejecuta ambas verificaciones en cambios a `main`, `develop` y ramas `feature/**`, y en pull requests hacia las ramas principales.
+GitHub Actions ejecuta ambas verificaciones en cada push a `main` y en los pull requests dirigidos a esa rama.
 
 ## Desplegar una copia en Render
 
@@ -149,12 +149,9 @@ En Render, el [Dockerfile de la raíz](Dockerfile) compila Angular y lo incluye 
 
 El servicio gratuito puede tardar en responder después de un período de inactividad. La base PostgreSQL gratuita vence a los 30 días. Para guardar solicitudes reales, elige una base duradera con copias de seguridad. [Condiciones del plan gratuito de Render](https://render.com/docs/free)
 
-## Estructura de ramas y versión
+## Rama y versión
 
-- `main`: versión estable publicada.
-- `develop`: integración del trabajo siguiente.
-- `feature/*`: ramas de funcionalidades creadas desde `develop`.
-- [`v1.0.0`](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/tree/v1.0.0): etiqueta de la primera versión del flujo completo. La configuración de Render está en `main`.
+El proyecto mantiene una única rama, `main`, desde la que Render despliega el portal. La etiqueta [`v1.0.0`](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/tree/v1.0.0) identifica la primera versión del flujo completo.
 
 ## Antes de usarlo con clientes reales
 
