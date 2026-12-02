@@ -144,13 +144,14 @@ GitHub Actions ejecuta ambas verificaciones en cada push a `main` y en los pull 
 
 ## Desplegar una copia en Render
 
-En Render, el [Dockerfile de la raíz](Dockerfile) compila Angular y lo incluye en el servidor Spring Boot. El portal, la API REST y Swagger comparten la misma dirección HTTPS. El [Blueprint](render.yaml) conecta el servicio con PostgreSQL 16 por la red privada.
+Render aloja el portal y la API en un único servicio Docker. Las solicitudes, notas, propuestas, aceptaciones y asesorías se guardan en PostgreSQL 16 de Neon. El plan Free de Neon cuesta cero y no tiene un vencimiento fijo de 30 días. Tiene límites de almacenamiento y de cómputo. [Planes de Neon](https://neon.com/pricing)
 
-1. En el panel de Render, abre **New → Blueprint**, conecta este repositorio y selecciona la rama `main`.
-2. Revisa que el plan muestre un servicio web Docker y una base PostgreSQL, ambos con plan `free`. Pulsa **Deploy Blueprint**.
-3. Cuando el servicio esté `Live`, abre su URL. Para ingresar en `/equipo`, el administrador del despliegue puede consultar `JAZA_ADMIN_USERNAME` y `JAZA_ADMIN_PASSWORD` en **Environment**.
+1. Crea un proyecto Free en tu cuenta de Neon con PostgreSQL 16. En **Connect**, elige la conexión directa de la base y el rol que usará Flyway.
+2. En Render, abre **New → Blueprint**, conecta este repositorio y selecciona `main`. El [Blueprint](render.yaml) crea un servicio web Docker gratuito.
+3. Configura `JAZA_EXTERNAL_JDBC_URL` como `jdbc:postgresql://HOST/BASE?sslmode=verify-full&sslrootcert=/etc/ssl/certs/ca-certificates.crt`. Sustituye `HOST` y `BASE` por los de Neon. Guarda el usuario y la contraseña por separado en `JAZA_EXTERNAL_DB_USERNAME` y `JAZA_EXTERNAL_DB_PASSWORD`, y define `JAZA_WHATSAPP_NUMBER`.
+4. Despliega y abre el sitio cuando Render muestre **Live**. Para entrar al panel del equipo, consulta las variables `JAZA_ADMIN_USERNAME` y `JAZA_ADMIN_PASSWORD` en **Environment**.
 
-El servicio gratuito puede tardar en responder después de un período de inactividad. La base PostgreSQL gratuita vence a los 30 días. Para guardar solicitudes reales, elige una base duradera con copias de seguridad. [Condiciones del plan gratuito de Render](https://render.com/docs/free)
+Render y Neon pueden suspender el cómputo cuando hay poca actividad. La primera consulta puede tardar mientras se reactiva el servicio. Para conservar un respaldo independiente, usa `pg_dump` en formato personalizado sobre la conexión directa, guarda el archivo cifrado fuera de Git y prueba su restauración con `pg_restore` en una base vacía.
 
 ## Rama y versión
 

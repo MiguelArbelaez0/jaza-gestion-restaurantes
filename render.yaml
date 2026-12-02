@@ -10,18 +10,12 @@ services:
     envVars:
       - key: PORT
         value: "10000"
-      - key: RENDER_POSTGRES_URL
-        fromDatabase:
-          name: jaza-postgres
-          property: connectionString
-      - key: DB_USERNAME
-        fromDatabase:
-          name: jaza-postgres
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: jaza-postgres
-          property: password
+      - key: JAZA_EXTERNAL_JDBC_URL
+        sync: false
+      - key: JAZA_EXTERNAL_DB_USERNAME
+        sync: false
+      - key: JAZA_EXTERNAL_DB_PASSWORD
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: JAZA_ADMIN_USERNAME
@@ -30,11 +24,3 @@ services:
         generateValue: true
       - key: JAZA_WHATSAPP_NUMBER
         sync: false
-
-databases:
-  - name: jaza-postgres
-    plan: free
-    region: virginia
-    postgresMajorVersion: "16"
-    databaseName: jaza
-    ipAllowList: []
