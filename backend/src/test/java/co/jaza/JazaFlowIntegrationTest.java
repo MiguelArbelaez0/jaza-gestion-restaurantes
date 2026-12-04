@@ -13,6 +13,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Testcontainers(disabledWithoutDocker=true)
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT, properties="app.whatsapp-number=12025550142")
 class JazaFlowIntegrationTest {
+ private static final ZoneId JAZA_ZONE = ZoneId.of("America/Bogota");
  @Container static final PostgreSQLContainer<?> postgres=new PostgreSQLContainer<>("postgres:16-alpine").withDatabaseName("jaza_test").withUsername("test").withPassword("test");
  @DynamicPropertySource static void db(DynamicPropertyRegistry registry){registry.add("spring.datasource.url",postgres::getJdbcUrl);registry.add("spring.datasource.username",postgres::getUsername);registry.add("spring.datasource.password",postgres::getPassword);registry.add("app.jwt-secret",()->"integration-test-secret-key-with-at-least-32-bytes");registry.add("app.admin-username",()->"equipo");registry.add("app.admin-password",()->"clave-test-segura");}
  @LocalServerPort int port;
@@ -77,7 +79,7 @@ class JazaFlowIntegrationTest {
  }
 
  @Test void completeJourneyAndConcurrentAcceptCreatesOneAdvisory() throws Exception {
-  var request=createRequest();var proposal=share(createProposal(request,LocalDate.now().plusDays(10)));
+  var request=createRequest();var proposal=share(createProposal(request,LocalDate.now(JAZA_ZONE).plusDays(10)));
   var publicView=rest.getForEntity(base()+"/api/public/proposals/"+proposal.get("shareToken"),Map.class);
   assertEquals(200,publicView.getStatusCode().value());assertEquals(true,publicView.getBody().get("current"));
   assertFalse(publicView.getBody().containsKey("email"));assertFalse(publicView.getBody().containsKey("need"));assertFalse(publicView.getBody().containsKey("notes"));
@@ -94,17 +96,17 @@ class JazaFlowIntegrationTest {
  }
 
  @Test void expiredAndReplacedProposalsCannotBeAccepted() {
-  var expiredRequest=createRequest();var expired=share(createProposal(expiredRequest,LocalDate.now().minusDays(1)));
+  var expiredRequest=createRequest();var expired=share(createProposal(expiredRequest,LocalDate.now(JAZA_ZONE).minusDays(1)));
   assertEquals(410,accept((String)expired.get("shareToken")).getStatusCode().value());
-  var revisedRequest=createRequest();var first=share(createProposal(revisedRequest,LocalDate.now().plusDays(15)));
-  createProposal(revisedRequest,LocalDate.now().plusDays(20));
+  var revisedRequest=createRequest();var first=share(createProposal(revisedRequest,LocalDate.now(JAZA_ZONE).plusDays(15)));
+  createProposal(revisedRequest,LocalDate.now(JAZA_ZONE).plusDays(20));
   var oldView=rest.getForEntity(base()+"/api/public/proposals/"+first.get("shareToken"),Map.class);
   assertEquals(false,oldView.getBody().get("current"));
   assertEquals(409,accept((String)first.get("shareToken")).getStatusCode().value());
  }
 
  @Test void adjustmentRequestIsPrivateAndVisibleToJaza() {
-  var request=createRequest();var proposal=share(createProposal(request,LocalDate.now().plusDays(10)));
+  var request=createRequest();var proposal=share(createProposal(request,LocalDate.now(JAZA_ZONE).plusDays(10)));
   rest.postForEntity(base()+"/api/public/proposals/"+proposal.get("shareToken")+"/changes",Map.of("message","Revisemos el plazo y el alcance"),Map.class);
   var headers=new HttpHeaders();headers.setBearerAuth(adminToken());var notes=rest.exchange(base()+"/api/admin/requests/"+request.get("id")+"/notes",HttpMethod.GET,new HttpEntity<>(headers),List.class);
   assertEquals(1,notes.getBody().size());assertTrue(((Map<?,?>)notes.getBody().getFirst()).get("body").toString().contains("Revisemos el plazo"));
