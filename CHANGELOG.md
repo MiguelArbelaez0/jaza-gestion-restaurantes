@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## [v1.2.1](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.1)
+
+- Portada sin fotografía con un único botón de WhatsApp. **Cotizar por WhatsApp** muestra el icono, permanece visible al desplazarse y se puede activar con el teclado.
+
 ## [v1.2.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.0)
 
 - Nueva [portada pública de JAZA](https://jaza-consultoria-restaurantes.netlify.app/) con cotización directa por WhatsApp. La página y el enlace funcionan incluso cuando Render o Neon están suspendidos.

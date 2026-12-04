@@ -1,6 +1,6 @@
 # El portal de JAZA en línea
 
-El portal publicado desde `main` corresponde a [JAZA v1.2.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.0). El [recorrido ilustrado](../README.md#recorrido-del-portal-en-imágenes) sigue una solicitud desde el formulario hasta la asesoría iniciada. Los clientes también pueden [abrir la portada independiente y cotizar directamente por WhatsApp](https://jaza-consultoria-restaurantes.netlify.app/).
+El portal publicado desde `main` corresponde a [JAZA v1.2.1](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.1). El [recorrido ilustrado](../README.md#recorrido-del-portal-en-imágenes) sigue una solicitud desde el formulario hasta la asesoría iniciada. Los clientes también pueden [abrir la portada independiente y cotizar directamente por WhatsApp](https://jaza-consultoria-restaurantes.netlify.app/).
 
 ## Solicitar una cotización
 

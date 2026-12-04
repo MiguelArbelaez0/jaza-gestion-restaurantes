@@ -52,11 +52,12 @@ def comprobar(navegador, url, ancho, telefono):
         assert respuesta and respuesta.status == 200, "La portada debe devolver HTTP 200"
         expect(pagina).to_have_title("JAZA | Consultoría para Restaurantes")
         expect(pagina.get_by_role("heading", level=1)).to_be_visible()
-        principal = pagina.get_by_role("link", name="Cotizar por WhatsApp", exact=True)
+        flotante = pagina.get_by_role("link", name="Cotizar por WhatsApp", exact=True)
         formulario = pagina.get_by_role("link", name="Abrir formulario de cotización", exact=True)
         expect(formulario).to_have_attribute("href", FORMULARIO)
         expect(pagina.get_by_text(re.compile("puede tardar en cargar"))).to_be_visible()
-        href = principal.get_attribute("href")
+        expect(pagina.locator('a[href*="wa.me"], a[href*="whatsapp.com"]')).to_have_count(1)
+        href = flotante.get_attribute("href")
         enlace = urlsplit(href)
         assert enlace.scheme == "https" and enlace.netloc == "wa.me"
         assert re.fullmatch(r"/[1-9][0-9]{7,14}", enlace.path)
@@ -64,10 +65,17 @@ def comprobar(navegador, url, ancho, telefono):
             assert enlace.path == "/" + telefono, "El número difiere del contacto comercial confirmado"
         assert parse_qs(enlace.query) == {"text": [MENSAJE]}
         assert pagina.locator("html").evaluate("(e) => e.scrollWidth <= innerWidth"), "Desbordamiento horizontal"
-        assert pagina.locator(".mesa img").evaluate("(e) => e.complete && e.naturalWidth > 0")
-        for recurso in ("estilos.css", "mesa.webp", "dm-sans.woff2"):
+        expect(pagina.locator("main img, main picture")).to_have_count(0)
+        assert not any(path.endswith("/mesa.webp") for path in probados)
+        for recurso in ("estilos.css", "dm-sans.woff2"):
             assert any(path.endswith("/" + recurso) for path in probados), recurso
-        for link in (principal, formulario):
+        expect(flotante).to_be_in_viewport(ratio=1)
+        posicion = flotante.bounding_box()
+        pagina.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        expect(flotante).to_be_in_viewport(ratio=1)
+        assert flotante.bounding_box() == posicion
+        pagina.evaluate("window.scrollTo(0, 0)")
+        for link in (formulario, flotante):
             for _ in range(10):
                 pagina.keyboard.press("Tab")
                 if link.evaluate("(e) => e === document.activeElement"):
@@ -75,10 +83,14 @@ def comprobar(navegador, url, ancho, telefono):
             expect(link).to_be_focused()
             assert link.evaluate("(e) => getComputedStyle(e).outlineStyle !== 'none'")
             assert link.bounding_box()["height"] >= 44
+            link.evaluate("e => e.scrollIntoView({block: 'center'})")
+            assert link.evaluate("""e => {
+                const r = e.getBoundingClientRect();
+                return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+            }"""), "Otro elemento cubre el enlace"
         assert not bloqueados, f"La página intentó contactar dominios externos: {bloqueados}"
         # Interceptamos el destino antes de la red, también al activar con Enter.
-        pagina.keyboard.press("Shift+Tab")
-        expect(principal).to_be_focused()
+        expect(flotante).to_be_focused()
         with pagina.expect_event("requestfailed", predicate=lambda r: r.url == href, timeout=8000):
             pagina.keyboard.press("Enter")
         assert bloqueados == [href], "El botón debe abrir directamente el enlace verificado"
