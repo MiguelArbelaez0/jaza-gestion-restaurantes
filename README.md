@@ -4,13 +4,19 @@
 
 # JAZA | Consultoría para Restaurantes
 
-JAZA asesora a restaurantes y empresas del sector gastronómico. Con **v1.1.0**, el restaurante puede solicitar una cotización, continuar la conversación por WhatsApp y aceptar una propuesta desde su enlace privado. JAZA atiende las solicitudes y consulta las asesorías en un panel. El portal está en Render y los datos se guardan en PostgreSQL de Neon. [Ver la release v1.1.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.1.0).
+JAZA asesora a restaurantes y empresas del sector gastronómico. Con **v1.2.0**, un restaurante puede abrir la portada y cotizar directamente por WhatsApp, incluso cuando la aplicación de Render está suspendida. La primera reunión es gratuita, virtual o presencial. [Abrir la portada de JAZA](https://jaza-consultoria-restaurantes.netlify.app/) · [Ver la release v1.2.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.0).
 
-**Accesos en línea** · [Sitio de JAZA](https://jaza-gestion-restaurantes.onrender.com/) · [Solicitar cotización](https://jaza-gestion-restaurantes.onrender.com/solicitar) · [Acceso del equipo](https://jaza-gestion-restaurantes.onrender.com/equipo) · [Swagger UI](https://jaza-gestion-restaurantes.onrender.com/swagger-ui/index.html)
+**Accesos en línea** · [Portada con WhatsApp](https://jaza-consultoria-restaurantes.netlify.app/) · [Portal en Render](https://jaza-gestion-restaurantes.onrender.com/) · [Formulario de cotización](https://jaza-gestion-restaurantes.onrender.com/solicitar) · [Acceso del equipo](https://jaza-gestion-restaurantes.onrender.com/equipo) · [Swagger UI](https://jaza-gestion-restaurantes.onrender.com/swagger-ui/index.html)
 
-## Recorrido de v1.1.0 en imágenes
+## Contacto directo por WhatsApp
 
-Las cinco capturas muestran el mismo caso en una instalación local de esta versión. **Fogón de Muestra** es un restaurante ficticio de Medellín que quiere conocer el costo por porción de tres platos. Los datos de contacto y el precio son de ejemplo.
+La portada de Netlify sirve su propio HTML, estilos, foto y tipografía. **Cotizar por WhatsApp** abre un mensaje preparado para la línea comercial. Esta vía permite conversar aun cuando Render o Neon estén inactivos. **Abrir formulario de cotización** lleva al formulario que guarda la solicitud en el panel. [Cómo publicar y cambiar el teléfono comercial](docs/portada-estatica.md) · [Historial de versiones](CHANGELOG.md).
+
+![Portada pública de JAZA con el acceso directo a WhatsApp, el formulario alternativo y la primera reunión gratuita](.github/assets/portada-estatica.webp)
+
+## Recorrido del portal en imágenes
+
+Estas cinco capturas ilustran el flujo del formulario y del panel con un caso ficticio. **Fogón de Muestra** es un restaurante de ejemplo de Medellín que quiere conocer el costo por porción de tres platos.
 
 ### 1. El restaurante envía su solicitud
 
@@ -47,7 +53,7 @@ Al aceptar desde el enlace se registra la fecha y se crea una sola asesoría, in
 Necesitas Git y Docker con Docker Compose. Para reproducir estas pantallas, clona la etiqueta publicada.
 
 ```powershell
-git clone --branch v1.1.0 https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes.git
+git clone --branch v1.2.0 https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes.git
 cd jaza-gestion-restaurantes
 Copy-Item .env.example .env
 ```
