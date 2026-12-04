@@ -2,7 +2,7 @@
 
 ## [v1.2.1](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.1)
 
-- Portada sin fotografía y botón flotante **Escríbenos por WhatsApp** con icono y acceso por teclado. El botón permanece visible al desplazarse y abre la misma conversación que el botón principal.
+- Portada sin fotografía con un único botón de WhatsApp. **Cotizar por WhatsApp** muestra el icono, permanece visible al desplazarse y se puede activar con el teclado.
 
 ## [v1.2.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.0)
 

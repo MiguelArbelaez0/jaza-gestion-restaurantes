@@ -16,9 +16,9 @@ La [portada estática](https://jaza-consultoria-restaurantes.netlify.app/) está
 
 ### Actualizar el número comercial
 
-Confirma con JAZA el número destinado a clientes. En [index.html](../sitio-estatico/index.html), cambia los dígitos que siguen a `https://wa.me/` en los dos enlaces, **Cotizar por WhatsApp** y **Escríbenos por WhatsApp**. Usa el prefijo internacional, sin espacios ni signo `+`. Si cambias el mensaje, codifica el texto del parámetro `text` para una URL y ajusta el mensaje esperado en [la prueba](../pruebas/portada.py).
+Confirma con JAZA el número destinado a clientes. En [index.html](../sitio-estatico/index.html), cambia los dígitos que siguen a `https://wa.me/` en el botón flotante **Cotizar por WhatsApp**. Usa el prefijo internacional, sin espacios ni signo `+`. Si cambias el mensaje, codifica el texto del parámetro `text` para una URL y ajusta el mensaje esperado en [la prueba](../pruebas/portada.py).
 
-El formulario del portal utiliza su propia variable `JAZA_WHATSAPP_NUMBER`. Si cambia la línea de la empresa, actualízala también en Render y confirma el valor en el [contacto público de la aplicación](https://jaza-gestion-restaurantes.onrender.com/api/public/contact). La portada usa el número incluido en el HTML y nunca consulta ese servicio al abrirse. Publica la actualización y verifica ambos enlaces.
+El formulario del portal utiliza su propia variable `JAZA_WHATSAPP_NUMBER`. Si cambia la línea de la empresa, actualízala también en Render y confirma el valor en el [contacto público de la aplicación](https://jaza-gestion-restaurantes.onrender.com/api/public/contact). La portada usa el número incluido en el HTML y nunca consulta ese servicio al abrirse. Publica la actualización y verifica el destino del botón flotante y el enlace al formulario.
 
 ### Probar en el equipo
 

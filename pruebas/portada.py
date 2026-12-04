@@ -52,13 +52,12 @@ def comprobar(navegador, url, ancho, telefono):
         assert respuesta and respuesta.status == 200, "La portada debe devolver HTTP 200"
         expect(pagina).to_have_title("JAZA | Consultoría para Restaurantes")
         expect(pagina.get_by_role("heading", level=1)).to_be_visible()
-        principal = pagina.get_by_role("link", name="Cotizar por WhatsApp", exact=True)
-        flotante = pagina.get_by_role("link", name="Escríbenos por WhatsApp", exact=True)
+        flotante = pagina.get_by_role("link", name="Cotizar por WhatsApp", exact=True)
         formulario = pagina.get_by_role("link", name="Abrir formulario de cotización", exact=True)
         expect(formulario).to_have_attribute("href", FORMULARIO)
         expect(pagina.get_by_text(re.compile("puede tardar en cargar"))).to_be_visible()
-        href = principal.get_attribute("href")
-        expect(flotante).to_have_attribute("href", href)
+        expect(pagina.locator('a[href*="wa.me"], a[href*="whatsapp.com"]')).to_have_count(1)
+        href = flotante.get_attribute("href")
         enlace = urlsplit(href)
         assert enlace.scheme == "https" and enlace.netloc == "wa.me"
         assert re.fullmatch(r"/[1-9][0-9]{7,14}", enlace.path)
@@ -76,7 +75,7 @@ def comprobar(navegador, url, ancho, telefono):
         expect(flotante).to_be_in_viewport(ratio=1)
         assert flotante.bounding_box() == posicion
         pagina.evaluate("window.scrollTo(0, 0)")
-        for link in (principal, formulario, flotante):
+        for link in (formulario, flotante):
             for _ in range(10):
                 pagina.keyboard.press("Tab")
                 if link.evaluate("(e) => e === document.activeElement"):

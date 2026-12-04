@@ -10,7 +10,7 @@ JAZA asesora a restaurantes y empresas del sector gastronómico. Con **v1.2.1**,
 
 ## Contacto directo por WhatsApp
 
-La portada de Netlify sirve su propio HTML, estilos y tipografía. **Cotizar por WhatsApp** abre un mensaje preparado para la línea comercial. El botón flotante **Escríbenos por WhatsApp** ofrece el mismo contacto durante todo el recorrido. Esta vía permite conversar aun cuando Render o Neon estén inactivos. **Abrir formulario de cotización** lleva al formulario que guarda la solicitud en el panel. [Cómo publicar y cambiar el teléfono comercial](docs/portada-estatica.md) · [Historial de versiones](CHANGELOG.md).
+La portada de Netlify sirve su propio HTML, estilos y tipografía. El único botón de WhatsApp, **Cotizar por WhatsApp**, permanece visible al desplazarse y abre un mensaje preparado para la línea comercial. Esta vía permite conversar aun cuando Render o Neon estén inactivos. **Abrir formulario de cotización** lleva al formulario que guarda la solicitud en el panel. [Cómo publicar y cambiar el teléfono comercial](docs/portada-estatica.md) · [Historial de versiones](CHANGELOG.md).
 
 ![Portada pública de JAZA con el acceso directo a WhatsApp, el formulario alternativo y la primera reunión gratuita](.github/assets/portada-estatica.webp)
 

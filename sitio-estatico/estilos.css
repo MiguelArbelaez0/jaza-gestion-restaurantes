@@ -41,10 +41,6 @@ h1 em, h2 em { color: #45654c; }
 .contacto { border-left: 1px solid var(--borde); padding: 1rem 0 1rem clamp(2rem, 4.5vw, 4rem); }
 .contacto h2 { max-width: 12ch; font-size: clamp(2.5rem, 4vw, 3.9rem); }
 .modalidad { color: var(--suave); margin: .7rem 0 1.5rem; }
-.principal { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.6rem; min-height: 53px; padding: .7rem .85rem .7rem 1.35rem; border-radius: 32px; background: var(--verde); color: #fff; font-weight: 700; text-decoration: none; }
-.principal span { display: grid; place-items: center; width: 1.85rem; height: 1.85rem; background: #dbe6d5; color: var(--tinta); border-radius: 50%; }
-.principal:hover { background: #153a28; }
-.alternativa { margin-top: .75rem; }
 .alternativa a { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; font-weight: 650; }
 .alternativa p { max-width: 44ch; font-size: .85rem; color: var(--suave); }
 .whatsapp-flotante {
@@ -93,5 +89,5 @@ article p { color: var(--suave); }
   .pie { flex-wrap: wrap; gap: .2rem 1rem; }
 }
 @media (forced-colors: active) {
-  .principal, .simbolo, .whatsapp-flotante { border: 1px solid ButtonText; }
+  .simbolo, .whatsapp-flotante { border: 1px solid ButtonText; }
 }
