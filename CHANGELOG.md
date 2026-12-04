@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## [v1.2.1](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.1)
+
+- Portada sin fotografía y botón flotante **Escríbenos por WhatsApp** con icono y acceso por teclado. El botón permanece visible al desplazarse y abre la misma conversación que el botón principal.
+
 ## [v1.2.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.0)
 
 - Nueva [portada pública de JAZA](https://jaza-consultoria-restaurantes.netlify.app/) con cotización directa por WhatsApp. La página y el enlace funcionan incluso cuando Render o Neon están suspendidos.
