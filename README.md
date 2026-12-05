@@ -14,6 +14,16 @@ La portada de Netlify sirve su propio HTML, estilos y tipografía. El único bot
 
 ![Portada pública de JAZA con el acceso directo a WhatsApp, el formulario alternativo y la primera reunión gratuita](.github/assets/portada-estatica.webp)
 
+## Caso de estudio: disponibilidad del contacto
+
+**Qué pasó.** El 3 de diciembre de 2026, dos rondas de comprobación de la portada, el formulario y el acceso del equipo en Render agotaron el límite de 55 segundos. Los registros revisados por el equipo mostraron un arranque de 118 segundos, durante el cual la aplicación se conectó a PostgreSQL en Neon y validó dos migraciones. Una vez listo el servicio, las tres rutas respondieron con HTTP 200 en menos de 0,6 segundos.
+
+**Diagnóstico.** La suspensión por inactividad de Render Free explica cómo puede aparecer esa espera en la primera visita. La coincidencia exacta entre el arranque y las peticiones fallidas quedó sin confirmar porque el registro de peticiones estaba deshabilitado. [Funcionamiento de Render Free](https://render.com/docs/free#spinning-down-on-idle).
+
+**Cambio.** Se publicó en Netlify Free una portada con HTML, estilos y tipografía propios. El botón **Cotizar por WhatsApp** abre un enlace directo a la línea comercial. La portada se carga sin consultar a Render ni a Neon. El formulario de cotización sigue enlazado al portal y puede tardar si el backend está arrancando. [PR de la portada independiente](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/pull/1).
+
+**Verificación.** Las pruebas de la portada publicada abren el sitio con JavaScript desactivado y bloquean las solicitudes a otros dominios. Comprueban que el botón de WhatsApp y el enlace al formulario tengan el destino esperado y que el contacto funcione con teclado en tamaños de móvil y escritorio. La navegación de prueba se intercepta antes de abrir WhatsApp. [Pruebas en producción](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/actions/runs/47262193622) · [Portada pública](https://jaza-consultoria-restaurantes.netlify.app/).
+
 ## Recorrido del portal en imágenes
 
 Estas cinco capturas ilustran el flujo del formulario y del panel con un caso ficticio. **Fogón de Muestra** es un restaurante de ejemplo de Medellín que quiere conocer el costo por porción de tres platos.
