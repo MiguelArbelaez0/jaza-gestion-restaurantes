@@ -19,11 +19,20 @@ public class JazaService {
   UUID key = submissionKey == null ? UUID.randomUUID() : submissionKey;
   int inserted = requests.insertSubmission(key, input);
   QuoteRequest stored = requests.findBySubmissionKey(key).orElseThrow();
-  if (inserted == 0 && !input.equals(CreateRequest.from(stored))) {
+  if (inserted == 0 && (!"FORMULARIO".equals(stored.getSource()) || !input.equals(CreateRequest.from(stored)))) {
    throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta solicitud ya se registró con otros datos.");
   }
   // El comprobante público refleja la recepción, incluso si el equipo cambió el estado después.
   return new RequestView(stored, RequestStatus.NUEVA);
+ }
+ @Transactional
+ public RequestView registerWhatsApp(WhatsAppInquiry input, UUID key) {
+  int inserted = requests.insertWhatsApp(key, input);
+  QuoteRequest stored = requests.findBySubmissionKey(key).orElseThrow();
+  if (inserted == 0 && !input.matches(stored)) {
+   throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta consulta ya se registró con otros datos.");
+  }
+  return RequestView.from(stored);
  }
  @Transactional(readOnly=true) public List<RequestView> listRequests(RequestStatus status){return requests.findAllByOrderByCreatedAtDesc().stream().filter(r->status==null||r.getStatus()==status).map(RequestView::from).toList();}
  @Transactional public RequestView setStatus(UUID id,StatusChange input){var r=requests.findById(id).orElseThrow(()->new EntityNotFoundException("Solicitud no encontrada"));r.setStatus(input.status());return RequestView.from(r);}

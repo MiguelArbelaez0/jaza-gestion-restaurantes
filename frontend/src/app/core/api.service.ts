@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Advisory, ClientProposal, InternalNote, Proposal, QuoteRequest, QuoteRequestInput, RequestStatus } from './models';
+import { Advisory, ClientProposal, InternalNote, Proposal, QuoteRequest, QuoteRequestInput, RequestStatus, WhatsAppInquiry } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -14,6 +14,9 @@ export class ApiService {
   listRequests(status?: RequestStatus | ''): Observable<QuoteRequest[]> {
     const params = status ? new HttpParams().set('status',status) : undefined;
     return this.http.get<QuoteRequest[]>('/api/admin/requests', {params});
+  }
+  registerWhatsApp(form: WhatsAppInquiry, key: string) {
+    return this.http.post<QuoteRequest>('/api/admin/requests/whatsapp', form, {headers: {'Idempotency-Key': key}});
   }
   setStatus(id:string,status:RequestStatus) { return this.http.put<QuoteRequest>(`/api/admin/requests/${id}/status`,{status}); }
   notes(id:string) { return this.http.get<InternalNote[]>(`/api/admin/requests/${id}/notes`); }
