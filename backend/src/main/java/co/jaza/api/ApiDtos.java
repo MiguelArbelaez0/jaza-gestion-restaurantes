@@ -26,11 +26,23 @@ public final class ApiDtos {
        r.getLocations(), r.getEmail(), r.getPhone(), r.getNeed(), r.getMeeting());
   }
  }
- public record RequestView(UUID id,String fullName,String company,String businessType,String city,int locations,String email,String phone,String need,String meeting,RequestStatus status,Instant createdAt) {
+ public record WhatsAppInquiry(@NotBlank @Size(max=120) String fullName, @NotBlank @Size(max=160) String company,
+   @NotBlank @Size(max=40) @Pattern(regexp="[+]?(?:[ ()-]*[0-9]){7,15}[ ()-]*") String phone,
+   @NotBlank @Size(max=5000) String need) {
+  public WhatsAppInquiry {
+   fullName = CreateRequest.clean(fullName); company = CreateRequest.clean(company);
+   phone = CreateRequest.clean(phone); need = CreateRequest.clean(need);
+  }
+  public boolean matches(QuoteRequest r) {
+   return "WHATSAPP".equals(r.getSource()) && fullName.equals(r.getFullName()) && company.equals(r.getCompany())
+       && phone.equals(r.getPhone()) && need.equals(r.getNeed());
+  }
+ }
+ public record RequestView(UUID id,String fullName,String company,String businessType,String city,Integer locations,String email,String phone,String need,String meeting,String source,RequestStatus status,Instant createdAt) {
   public static RequestView from(QuoteRequest r){return new RequestView(r,r.getStatus());}
   public RequestView(QuoteRequest r, RequestStatus status) {
    this(r.getId(), r.getFullName(), r.getCompany(), r.getBusinessType(), r.getCity(), r.getLocations(),
-       r.getEmail(), r.getPhone(), r.getNeed(), r.getMeeting(), status, r.getCreatedAt());
+       r.getEmail(), r.getPhone(), r.getNeed(), r.getMeeting(), r.getSource(), status, r.getCreatedAt());
   }
  }
  public record StatusChange(@NotNull RequestStatus status){}

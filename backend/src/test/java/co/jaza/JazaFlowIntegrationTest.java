@@ -78,6 +78,39 @@ class JazaFlowIntegrationTest {
   assertFalse(conflict.getBody().containsKey("email"));
  }
 
+ @Test void teamCanRegisterAWhatsAppInquiryAndShareItsProposal() {
+  String url = base() + "/api/admin/requests/whatsapp";
+  var input = Map.of("fullName", "Contacto Demo", "company", "Restaurante Demo",
+      "phone", "+57 300 000 0123", "need", "Revisar costos");
+  var anonymous = rest.postForEntity(url, input, Map.class);
+  assertTrue(Set.of(401, 403).contains(anonymous.getStatusCode().value()));
+  var headers = auth();
+  headers.set("Idempotency-Key", UUID.randomUUID().toString());
+  var invalid = new HashMap<>(input);
+  invalid.put("phone", "sin teléfono");
+  assertEquals(HttpStatus.BAD_REQUEST, rest.postForEntity(url, new HttpEntity<>(invalid, headers), Map.class).getStatusCode());
+  var entity = new HttpEntity<>(input, headers);
+  var response = rest.postForEntity(url, entity, Map.class);
+  assertEquals(HttpStatus.CREATED, response.getStatusCode());
+  var inquiry = response.getBody();
+  assertEquals("WHATSAPP", inquiry.get("source"));
+  assertEquals("NUEVA", inquiry.get("status"));
+  assertNull(inquiry.get("email"));
+  assertNull(inquiry.get("locations"));
+  assertEquals(inquiry, rest.postForEntity(url, entity, Map.class).getBody());
+  var team = rest.exchange(base()+"/api/admin/requests?status=NUEVA", HttpMethod.GET, new HttpEntity<>(headers), List.class);
+  assertEquals(1, Collections.frequency(team.getBody(), inquiry));
+  var changed = new HashMap<>(input);
+  changed.put("need", "Otra consulta");
+  assertEquals(HttpStatus.CONFLICT, rest.postForEntity(url, new HttpEntity<>(changed, headers), Map.class).getStatusCode());
+  assertEquals(HttpStatus.CONFLICT, rest.postForEntity(base()+"/api/public/requests", new HttpEntity<>(requestBody(), headers), Map.class).getStatusCode());
+  var proposal = share(createProposal(inquiry, LocalDate.now(JAZA_ZONE).plusDays(10)));
+  assertEquals(inquiry.get("id"), proposal.get("requestId"));
+  var accepted = accept((String) proposal.get("shareToken"));
+  assertEquals(HttpStatus.CREATED, accepted.getStatusCode());
+  assertEquals(inquiry.get("id"), accepted.getBody().get("requestId"));
+ }
+
  @Test void completeJourneyAndConcurrentAcceptCreatesOneAdvisory() throws Exception {
   var request=createRequest();var proposal=share(createProposal(request,LocalDate.now(JAZA_ZONE).plusDays(10)));
   var publicView=rest.getForEntity(base()+"/api/public/proposals/"+proposal.get("shareToken"),Map.class);
