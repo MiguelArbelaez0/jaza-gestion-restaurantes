@@ -16,9 +16,7 @@ La portada de Netlify sirve su propio HTML, estilos y tipografía. El único bot
 
 ## Registrar una consulta recibida por WhatsApp
 
-En el [panel del equipo](https://jaza-gestion-restaurantes.onrender.com/equipo), abre **Solicitudes → Registrar consulta de WhatsApp**. Escribe el nombre del contacto, el restaurante o empresa, el teléfono y lo que necesita. Al pulsar **Guardar consulta**, la ficha queda seleccionada con estado **Nueva** y origen **WhatsApp**.
-
-En esa misma ficha, abre **Nueva versión**, completa el alcance, los entregables, el plazo, el precio y la vigencia. Pulsa **Guardar nueva versión** y luego **Compartir propuesta** para obtener el enlace privado. El registro es manual y el cliente recibe el enlace cuando el equipo se lo comparte.
+El equipo registra la conversación desde **Solicitudes → Registrar consulta de WhatsApp** en el [panel privado](https://jaza-gestion-restaurantes.onrender.com/equipo). La ficha conserva el origen **WhatsApp** y reúne las versiones de la propuesta. [Ver el recorrido en imágenes](#recorrido-del-portal-en-imágenes).
 
 ## Caso de estudio: disponibilidad del contacto
 
@@ -32,37 +30,50 @@ En esa misma ficha, abre **Nueva versión**, completa el alcance, los entregable
 
 ## Recorrido del portal en imágenes
 
-Estas cinco capturas ilustran el flujo del formulario y del panel con un caso ficticio. **Fogón de Muestra** es un restaurante de ejemplo de Medellín que quiere conocer el costo por porción de tres platos.
+**Fogón de Muestra** quiere conocer el costo por porción de sus tres platos más vendidos. Las capturas muestran el portal **v1.3.0** con datos ficticios, desde que el equipo registra la consulta recibida por WhatsApp hasta que el restaurante acepta la propuesta.
 
-### 1. El restaurante envía su solicitud
+### 1. Registrar la conversación
 
-El restaurante elige una primera reunión gratuita virtual o presencial, o deja la modalidad por definir. Al pulsar **Continuar en WhatsApp**, el portal guarda la solicitud y abre un mensaje que el cliente puede revisar y enviar. Si cierra el chat, el equipo ya tiene la información en el panel.
+Desde **Solicitudes**, el equipo abre **Registrar consulta de WhatsApp**. Anota quién escribió, el nombre del restaurante, su teléfono y lo que necesita. Al pulsar **Guardar consulta**, la solicitud aparece en el panel.
 
-![Formulario de Fogón de Muestra con la reunión virtual seleccionada y el botón Continuar en WhatsApp](.github/assets/solicitud-demo.png)
+<img src=".github/assets/recorrido-whatsapp-registro.webp" alt="Formulario completado con el contacto Lucía Demo, el restaurante Fogón de Muestra y su consulta sobre tres platos, listo para guardar." width="736">
 
-### 2. El equipo recibe la solicitud
+La ficha queda en estado **Nueva**. La indicación **Consulta de WhatsApp** permite reconocer el origen cuando el equipo vuelve a abrirla.
 
-En **Solicitudes**, JAZA puede filtrar por estado, ver la modalidad de reunión elegida y guardar una nota interna. En el ejemplo, el equipo pide las recetas y una factura de compra para preparar la reunión virtual.
+![Fogón de Muestra seleccionado en la lista, con estado Nueva, origen WhatsApp y el motivo de la consulta en su ficha.](.github/assets/recorrido-whatsapp-ficha.webp)
 
-![Panel de solicitudes con la ficha de Fogón de Muestra y una nota visible solo para JAZA](.github/assets/panel-demo.png)
+### 2. Preparar y compartir la propuesta
 
-### 3. JAZA prepara una propuesta
+En la ficha, **Nueva versión** abre el editor. Para este restaurante, JAZA ofrece fichas de costo por porción, un comparativo de márgenes y recomendaciones de precios. Define un plazo de **tres semanas**, un precio de **850.000 COP** y la fecha de vigencia.
 
-El equipo define alcance, entregables, plazo, precio, moneda y vigencia. Al compartir la propuesta obtiene un enlace privado para el cliente. Si cambia las condiciones, guarda una nueva versión y conserva el historial.
+<img src=".github/assets/recorrido-whatsapp-propuesta.webp" alt="Editor de propuesta con el alcance, los tres entregables, el plazo, la vigencia, el precio y la moneda COP antes de guardar la versión." width="624">
 
-<img src=".github/assets/propuesta-equipo-demo.png" alt="Formulario de propuesta con tres entregables, un plazo de tres semanas y un precio de ejemplo de 850.000 COP" width="597">
+**Guardar nueva versión** crea el borrador. Con **Compartir propuesta**, el equipo obtiene el enlace privado y puede enviárselo al contacto por WhatsApp.
 
-### 4. El cliente revisa el precio y decide
+<img src=".github/assets/recorrido-whatsapp-borrador.webp" alt="Versión 1 guardada como borrador, con el precio propuesto y el botón Compartir propuesta." width="624">
 
-El enlace privado muestra el precio en pesos colombianos y la fecha de vigencia en español. En este caso son **850.000 COP por tres semanas**. El cliente puede pulsar **Pedir ajustes** o **Aceptar propuesta** mientras la versión compartida siga vigente.
+### 3. Revisar la propuesta como cliente
 
-![Propuesta privada con precio de 850.000 COP, vigencia y botones Aceptar propuesta y Pedir ajustes](.github/assets/decision-demo.png)
+Desde su enlace privado, el restaurante ve el alcance, los entregables, la inversión y la vigencia. Puede **Pedir ajustes** o **Aceptar propuesta**. La aceptación requiere que la versión esté vigente y dentro del plazo.
 
-### 5. El equipo inicia la asesoría
+<img src=".github/assets/recorrido-whatsapp-decision.webp" alt="Vista del cliente de Fogón de Muestra con la propuesta de 850.000 COP y las opciones Aceptar propuesta y Pedir ajustes." width="860">
 
-Al aceptar desde el enlace se registra la fecha y se crea una sola asesoría, incluso si dos aceptaciones llegan al mismo tiempo. En **Asesorías iniciadas** quedan la versión exacta de la propuesta, el alcance, el plazo y los entregables acordados.
+### 4. Consultar la asesoría iniciada
 
-![Asesoría iniciada para Fogón de Muestra con la propuesta 1, el plazo y los tres entregables aceptados](.github/assets/asesoria-demo.png)
+Cuando el restaurante acepta, la asesoría aparece en el panel del equipo. La ficha conserva la fecha de aceptación, la **propuesta 1** y los entregables acordados para las tres semanas.
+
+![Asesoría iniciada de Fogón de Muestra con la fecha de aceptación, la versión aceptada, el plazo y los tres entregables.](.github/assets/recorrido-whatsapp-asesoria.webp)
+
+<details>
+<summary>Ver cómo empieza el recorrido desde el formulario público</summary>
+
+El restaurante también puede solicitar la cotización por el formulario y elegir una primera reunión gratuita virtual o presencial. Al pulsar **Continuar en WhatsApp**, el portal guarda sus datos y abre el chat. La solicitud ya queda disponible para que el equipo la revise y prepare una propuesta.
+
+![Formulario público de Fogón de Muestra con la reunión virtual seleccionada.](.github/assets/solicitud-demo.png)
+
+![Ficha de la solicitud del formulario y nota interna del equipo sobre la primera reunión.](.github/assets/panel-demo.png)
+
+</details>
 
 ## Ejecutar la release en tu equipo
 
