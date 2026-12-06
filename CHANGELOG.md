@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## [v1.3.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.3.0)
+
+- El equipo puede registrar una consulta recibida por WhatsApp con cuatro datos, conservar su origen y preparar una propuesta desde la misma ficha. El guardado admite reintentos sin duplicar solicitudes.
+
 ## [v1.2.1](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.2.1)
 
 - Portada sin fotografía con un único botón de WhatsApp. **Cotizar por WhatsApp** muestra el icono, permanece visible al desplazarse y se puede activar con el teclado.

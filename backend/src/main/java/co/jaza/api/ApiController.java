@@ -47,6 +47,12 @@ public class ApiController {
  @PostMapping("/api/public/proposals/{token}/accept") @ResponseStatus(HttpStatus.CREATED) public AdvisoryView accept(@PathVariable UUID token){return service.accept(token);}
  @PostMapping("/api/public/proposals/{token}/changes") public Map<String,String> changes(@PathVariable UUID token,@RequestBody(required=false) Map<String,String> input){return Map.of("message",service.requestChanges(token,input==null?null:input.get("message")));}
  @GetMapping("/api/admin/requests") public List<RequestView> requests(@RequestParam(required=false) RequestStatus status){return service.listRequests(status);}
+ @PostMapping("/api/admin/requests/whatsapp")
+ @ResponseStatus(HttpStatus.CREATED)
+ public RequestView registerWhatsApp(@Valid @RequestBody WhatsAppInquiry input,
+                                     @RequestHeader("Idempotency-Key") UUID submissionKey) {
+  return service.registerWhatsApp(input, submissionKey);
+ }
  @PutMapping("/api/admin/requests/{id}/status") public RequestView status(@PathVariable UUID id,@Valid @RequestBody StatusChange input){return service.setStatus(id,input);}
  @GetMapping("/api/admin/requests/{id}/notes") public List<NoteView> notes(@PathVariable UUID id){return service.listNotes(id);}
  @PostMapping("/api/admin/requests/{id}/notes") @ResponseStatus(HttpStatus.CREATED) public NoteView note(@PathVariable UUID id,@Valid @RequestBody NoteInput input,Authentication auth){return service.addNote(id,input,auth.getName());}
