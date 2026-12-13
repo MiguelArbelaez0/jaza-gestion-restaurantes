@@ -2,60 +2,317 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { forkJoin, Subscription } from 'rxjs';
 import { WhatsAppInquiryComponent } from './whatsapp-inquiry.component';
+import { KanbanComponent } from './kanban.component';
+import { OverviewComponent } from './overview.component';
+import { ProposalPdfComponent } from './proposal-pdf.component';
 import { ApiService } from '../core/api.service';
-import { Advisory, InternalNote, Proposal, QuoteRequest, RequestStatus } from '../core/models';
-@Component({selector:'app-dashboard',standalone:true,imports:[CommonModule,ReactiveFormsModule,RouterLink,WhatsAppInquiryComponent],template:`
-<div class="admin-shell"><aside class="admin-sidebar"><a class="brand" routerLink="/"><span class="brand-mark">J</span><span>JAZA<small>CONSULTORÍA GASTRONÓMICA</small></span></a><div class="sidebar-section">ESPACIO DE TRABAJO</div><button class="side-link" [class.active]="tab==='requests'" (click)="setTab('requests')"><span>▤</span> Solicitudes <b>{{requests.length}}</b></button><button class="side-link" [class.active]="tab==='advisories'" (click)="setTab('advisories')"><span>✳</span> Asesorías <b>{{advisories.length}}</b></button><div class="sidebar-bottom"><span class="avatar">J</span><div><b>Equipo JAZA</b><small>Administración</small></div><button title="Cerrar sesión" (click)="logout()">↗</button></div></aside>
-<main class="admin-main"><header class="admin-top"><div><span class="admin-kicker">PANEL DE JAZA</span><h1>{{tab==='requests'?'Solicitudes':'Asesorías iniciadas'}}</h1></div><a routerLink="/" class="public-link">Ver sitio público ↗</a></header>
-<ng-container *ngIf="tab==='requests'"><div class="admin-toolbar"><div class="filter-tabs"><button [class.selected]="filter===''" (click)="setFilter('')">Todas <span>{{requests.length}}</span></button><button [class.selected]="filter==='NUEVA'" (click)="setFilter('NUEVA')">Nuevas</button><button [class.selected]="filter==='EN_REVISION'" (click)="setFilter('EN_REVISION')">En revisión</button><button [class.selected]="filter==='PROPUESTA_ENVIADA'" (click)="setFilter('PROPUESTA_ENVIADA')">Con propuesta</button></div><button type="button" class="button button-dark" *ngIf="!showInquiry" (click)="showInquiry=true">Registrar consulta de WhatsApp</button><button class="refresh-button" (click)="loadRequests()">↻ Actualizar</button></div>
-<app-whatsapp-inquiry *ngIf="showInquiry" (registered)="onInquiryRegistered($event)" (cancelled)="showInquiry=false"></app-whatsapp-inquiry>
-<div class="request-layout"><section class="request-list"><div class="list-head">{{filtered.length}} {{filtered.length===1?'SOLICITUD':'SOLICITUDES'}}</div><button class="request-row" *ngFor="let r of filtered" [class.current]="selected?.id===r.id" (click)="select(r)"><span class="request-monogram">{{initials(r.company)}}</span><span class="request-row-main"><b>{{r.company}}</b><small>{{r.fullName}}{{r.city ? ' · ' + r.city : ''}}{{r.source==='WHATSAPP' ? ' · WhatsApp' : ''}}</small><span class="status-pill" [attr.data-status]="r.status">{{statusLabel(r.status)}}</span></span><time>{{r.createdAt|date:'d MMM'}}</time></button><div class="empty-state" *ngIf="!filtered.length"><span>✳</span><b>No hay solicitudes aquí todavía.</b><small>Las nuevas solicitudes aparecerán en esta lista.</small></div></section>
-<section class="request-detail" *ngIf="selected as r; else chooseRequest"><div class="detail-heading"><div><span class="admin-kicker">DETALLE DE SOLICITUD</span><h2>{{r.company}}</h2><p *ngIf="r.source==='WHATSAPP'">Consulta de WhatsApp</p><p *ngIf="r.businessType">{{r.businessType}} <span>·</span> {{r.city}} <span>·</span> {{r.locations}} {{r.locations===1?'sede':'sedes'}}</p></div><span class="status-pill" [attr.data-status]="r.status">{{statusLabel(r.status)}}</span></div><div class="detail-contact"><div><span>CONTACTO</span><b>{{r.fullName}}</b><a *ngIf="r.email" [href]="'mailto:'+r.email">{{r.email}}</a></div><div><span>TELÉFONO / WHATSAPP</span><a [href]="'tel:'+r.phone">{{r.phone}}</a></div></div><div class="detail-section"><span class="detail-label">PRIMERA REUNIÓN GRATUITA</span><p>{{r.meeting}}</p></div><div class="detail-section"><span class="detail-label">LO QUE NECESITA</span><p class="preserve-lines">{{r.need}}</p></div><div class="detail-status"><label>Estado de la solicitud<select [value]="r.status" (change)="changeStatus($any($event.target).value)"><option value="NUEVA">Nueva</option><option value="EN_REVISION">En revisión</option><option value="PROPUESTA_ENVIADA">Propuesta enviada</option><option value="ASESORIA_INICIADA">Asesoría iniciada</option><option value="DESCARTADA">Descartada</option></select></label></div>
-<div class="detail-section notes-section"><div class="inline-label"><span class="detail-label">NOTAS DEL EQUIPO</span><span class="private-badge">🔒 Solo JAZA</span></div><div class="note-item" *ngFor="let n of notes"><p>{{n.body}}</p><small>{{n.author}} · {{n.createdAt|date:'d MMM, HH:mm'}}</small></div><form class="note-entry" [formGroup]="noteForm" (ngSubmit)="addNote()"><textarea rows="2" formControlName="body" placeholder="Añadir una nota privada..."></textarea><button class="button button-dark" [disabled]="noteForm.invalid||saving">Añadir nota</button></form></div>
-<div class="detail-section proposal-section"><div class="section-title-row"><div><span class="detail-label">PROPUESTA</span><h3>Una propuesta a la medida</h3></div><button class="text-button" (click)="showProposalForm=!showProposalForm">{{showProposalForm?'Cerrar':'＋ Nueva versión'}}</button></div><div class="proposal-history" *ngFor="let p of proposals"><div class="history-top"><b>Versión {{p.version}}</b><span>{{p.sharedAt?'Compartida':'Borrador'}} · {{p.createdAt|date:'d MMM y'}}</span></div><p>{{p.scope}}</p><div class="history-meta"><b>{{p.price|currency:p.currency:'symbol':'1.0-0':'es-CO'}}</b><span>Vence {{p.validUntil|date:'d MMM y'}}</span></div><div class="share-link" *ngIf="p.sharedAt"><code>{{shareUrl(p)}}</code><button (click)="copyLink(p)">{{copied===p.id?'Copiado ✓':'Copiar enlace'}}</button></div><button class="button button-outline share-button" *ngIf="!p.sharedAt" (click)="share(p)">Compartir propuesta ↗</button></div><form class="proposal-form" *ngIf="showProposalForm" [formGroup]="proposalForm" (ngSubmit)="createProposal()"><div class="form-heading"><span class="form-step">NUEVA VERSIÓN</span><h3>Define la propuesta</h3><p>El precio se define manualmente para este cliente.</p></div><label>Alcance<textarea rows="3" formControlName="scope" placeholder="Qué incluye la asesoría"></textarea></label><label>Entregables<textarea rows="3" formControlName="deliverables" placeholder="Un entregable por línea"></textarea></label><div class="field-row"><label>Plazo<input formControlName="timeline" placeholder="Ej. 6 semanas"></label><label>Vigente hasta<input type="date" formControlName="validUntil"></label></div><div class="field-row"><label>Precio<input type="number" min="0.01" formControlName="price" placeholder="0"></label><label>Moneda<select formControlName="currency"><option value="COP">COP · Peso colombiano</option><option value="USD">USD · Dólar</option><option value="EUR">EUR · Euro</option></select></label></div><div class="form-error" *ngIf="proposalError">{{proposalError}}</div><button class="button button-dark" [disabled]="proposalForm.invalid||saving">Guardar nueva versión</button></form><div class="empty-inline" *ngIf="!proposals.length&&!showProposalForm">Aún no hay propuestas. Crea una versión para empezar.</div></div>
-</section><ng-template #chooseRequest><section class="request-detail choose-state"><span>✳</span><h2>Elige una solicitud</h2><p>Selecciona una de la lista para revisar sus detalles, notas y propuesta.</p></section></ng-template></div></ng-container>
-<section class="advisory-list" *ngIf="tab==='advisories'"><div class="advisory-intro"><span class="admin-kicker">CLIENTES QUE ACEPTARON SU PROPUESTA</span><p>Revisa el alcance y los entregables acordados para cada asesoría iniciada.</p></div><article class="advisory-card" *ngFor="let a of advisories"><div class="advisory-card-head"><span class="request-monogram">{{initials(a.company)}}</span><div><h2>{{a.company}}</h2><span>{{a.clientName}} · Aceptada {{a.acceptedAt|date:'d MMM y, HH:mm'}}</span></div><span class="status-pill" data-status="ASESORIA_INICIADA">ASESORÍA INICIADA</span></div><div class="advisory-agreement"><div><span>VERSIÓN ACEPTADA</span><b>Propuesta {{a.proposalVersion}}</b></div><div><span>PLAZO</span><b>{{a.timeline}}</b></div><div class="advisory-scope"><span>ALCANCE ACORDADO</span><p>{{a.scope}}</p></div><div class="advisory-scope"><span>ENTREGABLES ACORDADOS</span><p class="preserve-lines">{{a.deliverables}}</p></div></div></article><div class="empty-state" *ngIf="!advisories.length"><span>✳</span><b>Aún no hay asesorías iniciadas.</b><small>Cuando un cliente acepte una propuesta, aparecerá aquí.</small></div></section>
-<div class="admin-toast" *ngIf="toast">{{toast}}</div></main></div>`})
+import {
+  Advisory,
+  CommercialSummary,
+  InternalNote,
+  Proposal,
+  QuoteRequest,
+  RequestStatus,
+} from '../core/models';
+import { stages, stageKeys, clientGroups, matchesRequest, normalize } from '../core/crm';
+
+type Tab = 'overview' | 'requests' | 'board' | 'clients' | 'advisories';
+
+@Component({
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    WhatsAppInquiryComponent,
+    OverviewComponent,
+    KanbanComponent,
+    ProposalPdfComponent,
+  ],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.css',
+})
 export class DashboardComponent implements OnInit {
- private api=inject(ApiService);private router=inject(Router);private fb=inject(FormBuilder);
- requests:QuoteRequest[]=[];filtered:QuoteRequest[]=[];advisories:Advisory[]=[];selected:QuoteRequest|null=null;notes:InternalNote[]=[];proposals:Proposal[]=[];tab:'requests'|'advisories'='requests';filter:RequestStatus|''='';showProposalForm=false;saving=false;toast='';copied='';proposalError='';
- showInquiry = false;
- onInquiryRegistered(request: QuoteRequest) {
-   this.showInquiry = false;
-   this.requests = [request, ...this.requests.filter(row => row.id !== request.id)];
-   this.setFilter('');
-   this.select(request);
-   this.toast = 'Consulta registrada. Ya puedes preparar la propuesta.';
-   this.flash();
- }
- noteForm=this.fb.nonNullable.group({body:['',[Validators.required,Validators.maxLength(3000)]]});
- proposalForm=this.fb.nonNullable.group({scope:['',[Validators.required]],deliverables:['',[Validators.required]],timeline:['',[Validators.required]],validUntil:['',[Validators.required]],price:[null as number|null,[Validators.required,Validators.min(0.01)]],currency:['COP',[Validators.required]]});
- ngOnInit(){if(!localStorage.getItem('jaza_token')){this.router.navigateByUrl('/equipo');return;}this.loadRequests();this.loadAdvisories();}
- loadRequests(){this.api.listRequests().subscribe({next:r=>{this.requests=r;this.applyFilter();if(this.selected)this.selected=r.find(x=>x.id===this.selected?.id)||null;},error:()=>this.logout()});}
- loadAdvisories(){this.api.advisories().subscribe({next:a=>this.advisories=a,error:()=>this.logout()});}
- applyFilter(){this.filtered=this.filter?this.requests.filter(r=>r.status===this.filter):this.requests;}
- setFilter(v:RequestStatus|''){this.filter=v;this.applyFilter();}
- setTab(v:'requests'|'advisories'){this.tab=v;if(v==='advisories')this.loadAdvisories();}
- select(r:QuoteRequest){
-   this.selected=r; this.showProposalForm=false; this.proposalError='';
-   this.proposalForm.reset({currency:'COP'}); this.noteForm.reset();
-   this.notes=[]; this.proposals=[]; this.loadDetails();
- }
- loadDetails(){
-   const id=this.selected?.id;
-   if(!id)return;
-   this.api.notes(id).subscribe(n=>{if(this.selected?.id===id)this.notes=n;});
-   this.api.proposals(id).subscribe(p=>{if(this.selected?.id===id)this.proposals=p;});
- }
- changeStatus(v:RequestStatus){if(!this.selected)return;this.api.setStatus(this.selected.id,v).subscribe({next:r=>{this.selected=r;this.loadRequests();this.toast='Estado actualizado';this.flash();}});}
- addNote(){if(!this.selected||this.noteForm.invalid)return;this.saving=true;this.api.addNote(this.selected.id,this.noteForm.controls.body.value).subscribe({next:()=>{this.noteForm.reset();this.saving=false;this.loadDetails();},error:e=>{this.saving=false;this.toast=e.error?.message||'No se pudo guardar la nota';this.flash();}});}
- createProposal(){if(!this.selected||this.proposalForm.invalid)return;this.saving=true;this.proposalError='';const data=this.proposalForm.getRawValue();this.api.createProposal(this.selected.id,{...data,price:data.price!,currency:data.currency as 'COP'|'USD'|'EUR'}).subscribe({next:()=>{this.saving=false;this.showProposalForm=false;this.proposalForm.reset({currency:'COP'});this.loadDetails();this.loadRequests();},error:e=>{this.saving=false;this.proposalError=e.error?.message||'No se pudo guardar la propuesta.';}});}
- share(p:Proposal){this.api.shareProposal(p.id).subscribe({next:updated=>{this.proposals=this.proposals.map(x=>x.id===p.id?updated:x);this.copyLink(updated);},error:e=>{this.toast=e.error?.message||'No se pudo compartir la propuesta';this.flash();}});}
- shareUrl(p:Proposal){return `${window.location.origin}/p/${p.shareToken}`;}
- copyLink(p:Proposal){navigator.clipboard?.writeText(this.shareUrl(p)).then(()=>{this.copied=p.id;setTimeout(()=>this.copied='',2500);}).catch(()=>{this.toast=this.shareUrl(p);this.flash();});}
- statusLabel(v:RequestStatus){return ({NUEVA:'NUEVA',EN_REVISION:'EN REVISIÓN',PROPUESTA_ENVIADA:'PROPUESTA ENVIADA',ASESORIA_INICIADA:'ASESORÍA INICIADA',DESCARTADA:'DESCARTADA'} as Record<RequestStatus,string>)[v];}
- initials(s:string){return s.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();}
- logout(){localStorage.removeItem('jaza_token');this.router.navigateByUrl('/equipo');}
- flash(){setTimeout(()=>this.toast='',3500);}
+  private api = inject(ApiService);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
+  private refresh?: Subscription;
+  private details?: Subscription;
+  readonly stages = stages;
+  readonly stageKeys = stageKeys;
+  readonly sections: { key: Tab; label: string; path: string }[] = [
+    { key: 'overview', label: 'Resumen', path: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z' },
+    { key: 'board', label: 'Kanban', path: 'M3 3h18v18H3z M8 7v8 M12 7v5 M16 7v9' },
+    {
+      key: 'clients',
+      label: 'Clientes',
+      path: 'M12 21v-2a5 5 0 0 0-10 0v2 M11 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 4a4 4 0 0 1 0 8 M17 15q5 0 5 6',
+    },
+    { key: 'requests', label: 'Solicitudes', path: 'M4 3h16v18H4z M8 8h8 M8 12h8 M8 16h4' },
+    { key: 'advisories', label: 'Asesorías', path: 'M21 12a9 9 0 1 1-9-9 M8 11l4 4 9-11' },
+  ];
+  readonly titles: Record<Tab, string> = {
+    overview: 'Resumen comercial',
+    board: 'Tablero Kanban',
+    clients: 'Clientes',
+    requests: 'Solicitudes',
+    advisories: 'Asesorías iniciadas',
+  };
+  requests: QuoteRequest[] = [];
+  filtered: QuoteRequest[] = [];
+  advisories: Advisory[] = [];
+  visibleAdvisories: Advisory[] = [];
+  clients: QuoteRequest[][] = [];
+  summary?: CommercialSummary;
+  selected: QuoteRequest | null = null;
+  notes: InternalNote[] = [];
+  proposals: Proposal[] = [];
+  tab: Tab = 'overview';
+  filter: RequestStatus | '' = '';
+  search = '';
+  error = '';
+  loading = false;
+  showProposalForm = false;
+  saving = false;
+  toast = '';
+  copied = '';
+  proposalError = '';
+  showInquiry = false;
+
+  onInquiryRegistered(request: QuoteRequest) {
+    this.showInquiry = false;
+    this.requests = [request, ...this.requests.filter((row) => row.id !== request.id)];
+    this.openRequest(request);
+    this.toast = 'Consulta registrada. Ya puedes preparar la propuesta.';
+    this.flash();
+  }
+  noteForm = this.fb.nonNullable.group({ body: ['', [Validators.required, Validators.maxLength(3000)]] });
+  proposalForm = this.fb.nonNullable.group({
+    scope: ['', [Validators.required]],
+    deliverables: ['', [Validators.required]],
+    timeline: ['', [Validators.required]],
+    validUntil: ['', [Validators.required]],
+    price: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    currency: ['COP', [Validators.required]],
+  });
+
+  ngOnInit() {
+    if (!localStorage.getItem('jaza_token')) {
+      this.logout();
+      return;
+    }
+    this.reload();
+  }
+  reload() {
+    this.refresh?.unsubscribe();
+    this.loading = true;
+    this.error = '';
+    this.refresh = forkJoin({
+      requests: this.api.listRequests(),
+      summary: this.api.dashboard(),
+      advisories: this.api.advisories(),
+    }).subscribe({
+      next: ({ requests, summary, advisories }) => {
+        this.loading = false;
+        this.requests = requests;
+        this.summary = summary;
+        this.advisories = advisories;
+        this.applyFilter();
+        if (this.selected && this.tab === 'requests') {
+          this.selected = requests.find((r) => r.id === this.selected?.id) ?? null;
+          this.loadDetails();
+        }
+      },
+      error: (e) => {
+        this.loading = false;
+        if (e.status === 401 || e.status === 403) this.logout();
+        else this.error = 'No se pudo actualizar el panel. Vuelve a intentarlo.';
+      },
+    });
+  }
+  applyFilter() {
+    const term = normalize(this.search);
+    const matches = this.requests.filter((r) => matchesRequest(r, term));
+    this.filtered = this.filter ? matches.filter((r) => r.status === this.filter) : matches;
+    const ids = new Set(matches.map((r) => r.id));
+    this.visibleAdvisories = this.advisories.filter((a) => ids.has(a.requestId));
+    this.clients = clientGroups(this.requests).filter((rows) => rows.some((r) => ids.has(r.id)));
+  }
+  find(value: string) {
+    this.search = value;
+    if (this.tab === 'overview' && value.trim()) this.tab = 'clients';
+    this.applyFilter();
+    if (this.tab === 'requests' && !this.filtered.some((r) => r.id === this.selected?.id))
+      this.selected = null;
+  }
+  setFilter(value: RequestStatus | '') {
+    this.filter = value;
+    this.find(this.search);
+  }
+  setTab(tab: Tab) {
+    this.tab = tab;
+    this.search = '';
+    this.setFilter('');
+    this.reload();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  openRequest(request: QuoteRequest) {
+    this.tab = 'requests';
+    this.search = '';
+    this.setFilter('');
+    this.select(request);
+  }
+  select(r: QuoteRequest) {
+    this.selected = r;
+    this.showProposalForm = false;
+    this.proposalError = '';
+    this.proposalForm.reset({ currency: 'COP' });
+    this.noteForm.reset();
+    this.notes = [];
+    this.proposals = [];
+    this.loadDetails();
+    setTimeout(() =>
+      document.querySelector('.request-detail')?.scrollIntoView({ block: 'nearest', behavior: 'instant' }),
+    );
+  }
+  loadDetails() {
+    this.details?.unsubscribe();
+    const id = this.selected?.id;
+    if (!id) return;
+    this.details = forkJoin({ notes: this.api.notes(id), proposals: this.api.proposals(id) }).subscribe({
+      next: (data) => {
+        if (this.selected?.id === id) {
+          this.notes = data.notes;
+          this.proposals = data.proposals;
+        }
+      },
+      error: () => {
+        this.toast = 'No se pudo actualizar la ficha';
+        this.flash();
+      },
+    });
+  }
+  changeStatus(r: QuoteRequest, select: HTMLSelectElement) {
+    const status = select.value as RequestStatus;
+    select.value = r.status;
+    this.move(r, status);
+  }
+  move(request: QuoteRequest, status: RequestStatus) {
+    if (
+      this.saving ||
+      this.loading ||
+      status === request.status ||
+      request.status === 'ASESORIA_INICIADA' ||
+      status === 'ASESORIA_INICIADA'
+    )
+      return;
+    this.saving = true;
+    this.api.setStatus(request.id, status, request.status).subscribe({
+      next: (r) => {
+        this.saving = false;
+        this.requests = this.requests.map((row) => (row.id === r.id ? r : row));
+        if (this.selected?.id === r.id) this.selected = r;
+        this.applyFilter();
+        this.toast = 'Estado actualizado · ' + stages[r.status];
+        this.flash();
+      },
+      error: (e) => {
+        this.saving = false;
+        this.toast = e.error?.message || 'No se pudo actualizar el estado';
+        this.flash();
+        this.reload();
+      },
+    });
+  }
+  addNote() {
+    if (!this.selected || this.noteForm.invalid) return;
+    this.saving = true;
+    this.api.addNote(this.selected.id, this.noteForm.controls.body.value).subscribe({
+      next: () => {
+        this.noteForm.reset();
+        this.saving = false;
+        this.loadDetails();
+      },
+      error: (e) => {
+        this.saving = false;
+        this.toast = e.error?.message || 'No se pudo guardar la nota';
+        this.flash();
+      },
+    });
+  }
+  createProposal() {
+    if (!this.selected || this.proposalForm.invalid) return;
+    this.saving = true;
+    this.proposalError = '';
+    const data = this.proposalForm.getRawValue();
+    this.api
+      .createProposal(this.selected.id, {
+        ...data,
+        price: data.price!,
+        currency: data.currency as 'COP' | 'USD' | 'EUR',
+      })
+      .subscribe({
+        next: () => {
+          this.saving = false;
+          this.showProposalForm = false;
+          this.proposalForm.reset({ currency: 'COP' });
+          this.reload();
+        },
+        error: (e) => {
+          this.saving = false;
+          this.proposalError = e.error?.message || 'No se pudo guardar la propuesta.';
+        },
+      });
+  }
+  share(p: Proposal) {
+    if (this.saving) return;
+    this.saving = true;
+    this.api.shareProposal(p.id).subscribe({
+      next: (updated) => {
+        this.saving = false;
+        this.proposals = this.proposals.map((x) => (x.id === p.id ? updated : x));
+        this.copyLink(updated);
+        this.reload();
+      },
+      error: (e) => {
+        this.saving = false;
+        this.toast = e.error?.message || 'No se pudo compartir la propuesta';
+        this.flash();
+      },
+    });
+  }
+  shareUrl(p: Proposal) {
+    return `${window.location.origin}/p/${p.shareToken}`;
+  }
+  async copyLink(p: Proposal) {
+    try {
+      await navigator.clipboard.writeText(this.shareUrl(p));
+      this.copied = p.id;
+      setTimeout(() => (this.copied = ''), 2500);
+    } catch {
+      this.toast = 'Selecciona y copia el enlace desde la ficha.';
+      this.flash();
+    }
+  }
+  statusLabel(v: RequestStatus) {
+    return stages[v].toUpperCase();
+  }
+  initials(s: string) {
+    return s
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((x) => x[0])
+      .join('')
+      .toUpperCase();
+  }
+  logout() {
+    localStorage.removeItem('jaza_token');
+    this.router.navigateByUrl('/equipo');
+  }
+  flash() {
+    setTimeout(() => (this.toast = ''), 3500);
+  }
 }

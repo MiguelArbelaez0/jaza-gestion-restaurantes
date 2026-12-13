@@ -6,3 +6,9 @@ export interface InternalNote { id: string; body: string; author: string; create
 export interface Proposal { id: string; requestId: string; version: number; scope: string; deliverables: string; timeline: string; price: number; currency: string; validUntil: string; shareToken: string; sharedAt: string | null; createdAt: string; clientName: string; company: string; }
 export interface ClientProposal { id: string; version: number; scope: string; deliverables: string; timeline: string; price: number; currency: string; validUntil: string; clientName: string; company: string; current: boolean; expired: boolean; accepted: boolean; }
 export interface Advisory { id: string; requestId: string; proposalId: string; proposalVersion: number; acceptedAt: string; status: string; clientName: string; company: string; deliverables: string; scope: string; timeline: string; }
+
+export interface CommercialSummary {
+  sharedRequests: number;
+  acceptedRequests: number;
+  acceptedTotals: Record<string, number>;
+}

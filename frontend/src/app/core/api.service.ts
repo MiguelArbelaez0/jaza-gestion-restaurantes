@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Advisory, ClientProposal, InternalNote, Proposal, QuoteRequest, QuoteRequestInput, RequestStatus, WhatsAppInquiry } from './models';
+import { Advisory, ClientProposal, CommercialSummary, InternalNote, Proposal, QuoteRequest, QuoteRequestInput, RequestStatus, WhatsAppInquiry } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -18,7 +18,11 @@ export class ApiService {
   registerWhatsApp(form: WhatsAppInquiry, key: string) {
     return this.http.post<QuoteRequest>('/api/admin/requests/whatsapp', form, {headers: {'Idempotency-Key': key}});
   }
-  setStatus(id:string,status:RequestStatus) { return this.http.put<QuoteRequest>(`/api/admin/requests/${id}/status`,{status}); }
+  dashboard() { return this.http.get<CommercialSummary>('/api/admin/dashboard'); }
+  proposalPdf(id: string, access: 'admin' | 'public') {
+    return this.http.get(`/api/${access}/proposals/${encodeURIComponent(id)}/pdf`, {responseType: 'blob'});
+  }
+  setStatus(id: string, status: RequestStatus, previousStatus: RequestStatus) { return this.http.put<QuoteRequest>(`/api/admin/requests/${id}/status`,{status, previousStatus}); }
   notes(id:string) { return this.http.get<InternalNote[]>(`/api/admin/requests/${id}/notes`); }
   addNote(id:string,body:string) { return this.http.post<InternalNote>(`/api/admin/requests/${id}/notes`,{body}); }
   proposals(id:string) { return this.http.get<Proposal[]>(`/api/admin/requests/${id}/proposals`); }

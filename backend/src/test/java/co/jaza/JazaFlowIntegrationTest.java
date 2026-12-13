@@ -16,6 +16,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.*;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.parser.PdfTextExtractor;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Testcontainers(disabledWithoutDocker=true)
@@ -41,6 +43,76 @@ class JazaFlowIntegrationTest {
  private Map<String,Object> createProposal(Map<String,Object> request,LocalDate expiry){String token=adminToken();var headers=new HttpHeaders();headers.setBearerAuth(token);headers.setContentType(MediaType.APPLICATION_JSON);var entity=new HttpEntity<>(proposalBody(expiry),headers);var response=rest.postForEntity(base()+"/api/admin/requests/"+request.get("id")+"/proposals",entity,Map.class);assertEquals(201,response.getStatusCode().value());return response.getBody();}
  private Map<String,Object> share(Map<String,Object> proposal){var headers=new HttpHeaders();headers.setBearerAuth(adminToken());var r=rest.postForEntity(base()+"/api/admin/proposals/"+proposal.get("id")+"/share",new HttpEntity<>(headers),Map.class);assertEquals(200,r.getStatusCode().value());return r.getBody();}
  private ResponseEntity<Map> accept(String shareToken){return rest.postForEntity(base()+"/api/public/proposals/"+shareToken+"/accept",Map.of(),Map.class);}
+
+ private Map<?,?> dashboard() {
+  return rest.exchange(base()+"/api/admin/dashboard", HttpMethod.GET, new HttpEntity<>(auth()), Map.class).getBody();
+ }
+
+ private HttpStatusCode move(Map<?,?> request, String before, String after) {
+  var data = Map.of("previousStatus", before, "status", after);
+  return rest.exchange(base()+"/api/admin/requests/"+request.get("id")+"/status", HttpMethod.PUT,
+      new HttpEntity<>(data, auth()), String.class).getStatusCode();
+ }
+
+ @Test void boardAndDashboardUseSharedRequestsAndExactAcceptedAmounts() {
+  var initial = dashboard();
+  var request = createRequest();
+  assertEquals(HttpStatus.OK, move(request, "NUEVA", "EN_REVISION"));
+  assertEquals(HttpStatus.CONFLICT, move(request, "NUEVA", "DESCARTADA"));
+  assertEquals(HttpStatus.CONFLICT, move(request, "EN_REVISION", "ASESORIA_INICIADA"));
+  var first = createProposal(request, LocalDate.now(JAZA_ZONE).plusDays(7));
+  assertEquals(HttpStatus.CONFLICT, move(request, "EN_REVISION", "PROPUESTA_ENVIADA"));
+  assertEquals(initial, dashboard());
+  share(first);
+  var next = new HashMap<>(proposalBody(LocalDate.now(JAZA_ZONE).plusDays(9)));
+  next.put("currency", "EUR");
+  next.put("price", 1850.75);
+  var second = rest.postForEntity(base()+"/api/admin/requests/"+request.get("id")+"/proposals",
+      new HttpEntity<>(next, auth()), Map.class).getBody();
+  share(second);
+  assertEquals(HttpStatus.CREATED, accept((String)second.get("shareToken")).getStatusCode());
+  assertEquals(HttpStatus.CONFLICT, move(request, "ASESORIA_INICIADA", "DESCARTADA"));
+  var updated = dashboard();
+  assertEquals(((Number)initial.get("sharedRequests")).intValue()+1, updated.get("sharedRequests"));
+  assertEquals(((Number)initial.get("acceptedRequests")).intValue()+1, updated.get("acceptedRequests"));
+  var totals = (Map<?,?>)updated.get("acceptedTotals");
+  assertEquals(1850.75, totals.get("EUR"));
+  assertEquals(((Map<?,?>)initial.get("acceptedTotals")).get("COP"), totals.get("COP"));
+  assertFalse((boolean)rest.getForObject(base()+"/api/public/proposals/"+first.get("shareToken"),Map.class).get("accepted"));
+ }
+
+ @Test void pdfIsPrivateUntilSharedAndExcludesInternalData() throws Exception {
+  var request = createRequest();
+  String path = base()+"/api/admin/requests/"+request.get("id");
+  rest.postForEntity(path+"/notes", new HttpEntity<>(Map.of("body", "Texto reservado del equipo"), auth()), Map.class);
+  var proposal = createProposal(request, LocalDate.now(JAZA_ZONE).plusDays(15));
+  String team = base()+"/api/admin/proposals/"+proposal.get("id")+"/pdf";
+  String client = base()+"/api/public/proposals/"+proposal.get("shareToken")+"/pdf";
+  for (String restricted : List.of(team, base()+"/api/admin/dashboard")) {
+   assertTrue(Set.of(401,403).contains(rest.getForEntity(restricted,byte[].class).getStatusCode().value()));
+  }
+  assertEquals(HttpStatus.NOT_FOUND, rest.getForEntity(client,byte[].class).getStatusCode());
+  assertEquals(HttpStatus.NOT_FOUND, rest.getForEntity(base()+"/api/public/proposals/"+proposal.get("id")+"/pdf",byte[].class).getStatusCode());
+  var draft = rest.exchange(team, HttpMethod.GET, new HttpEntity<>(auth()), byte[].class);
+  assertEquals(HttpStatus.OK, draft.getStatusCode());
+  try (var pdf = new PdfReader(draft.getBody())) {
+   assertTrue(new PdfTextExtractor(pdf).getTextFromPage(1).contains("Borrador"));
+  }
+  share(proposal);
+  var response = rest.getForEntity(client,byte[].class);
+  assertEquals(MediaType.APPLICATION_PDF, response.getHeaders().getContentType());
+  assertEquals("JAZA-propuesta-v1.pdf", response.getHeaders().getContentDisposition().getFilename());
+  assertTrue(response.getHeaders().getCacheControl().contains("no-store"));
+  try (var pdf = new PdfReader(response.getBody())) {
+   String content = new PdfTextExtractor(pdf).getTextFromPage(1);
+   for (var value : List.of("Restaurante Prueba", "Diagnóstico", "Plan de trabajo", "COP", "3.200.000", "6 semanas", "Compartida")) {
+    assertTrue(content.contains(value), value);
+   }
+   assertFalse(content.contains("Texto reservado"));
+   assertFalse(content.contains((String)proposal.get("shareToken")));
+   assertFalse(content.contains((String)request.get("email")));
+  }
+ }
 
  @Test void simultaneousSubmissionsProduceOneCompleteRequestInTheTeamPanel() throws Exception {
   var form = new HashMap<>(requestBody());
