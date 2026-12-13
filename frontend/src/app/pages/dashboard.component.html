@@ -1,0 +1,373 @@
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="brand" routerLink="/"
+      ><span class="brand-mark">J</span><span>JAZA<small>CONSULTORÍA GASTRONÓMICA</small></span></a
+    >
+    <div class="sidebar-section">ESPACIO DE TRABAJO</div>
+    <nav aria-label="Panel del equipo">
+      @for (section of sections; track section.key) {
+        <button
+          class="side-link"
+          [class.active]="tab === section.key"
+          [attr.aria-current]="tab === section.key ? 'page' : null"
+          (click)="setTab(section.key)"
+        >
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path [attr.d]="section.path" />
+          </svg>
+          {{ section.label }}
+        </button>
+      }
+    </nav>
+    <div class="sidebar-bottom">
+      <span class="avatar">J</span>
+      <div><b>Equipo JAZA</b><small>Administración</small></div>
+      <button title="Cerrar sesión" (click)="logout()">Salir</button>
+    </div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-top">
+      <div>
+        <span class="admin-kicker">PANEL DE JAZA</span>
+        <h1>{{ titles[tab] }}</h1>
+      </div>
+      <div class="top-actions">
+        <button class="refresh-button" (click)="reload()" [disabled]="loading || saving">↻ Actualizar</button
+        ><a routerLink="/" class="public-link">Ver sitio público ↗</a>
+      </div>
+    </header>
+    @if (error) {
+      <p class="form-error" role="alert">{{ error }}</p>
+    }
+    @if (loading && !summary) {
+      <p role="status">Cargando el panel…</p>
+    }
+    <div class="tools">
+      <label class="search">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="M15 15l6 6" />
+        </svg>
+        <input
+          type="search"
+          aria-label="Buscar por empresa, contacto, teléfono, correo o ciudad"
+          placeholder="Buscar empresa, contacto, teléfono…"
+          [value]="search"
+          (input)="find($any($event.target).value)"
+        />
+      </label>
+      @if (!showInquiry) {
+        <button type="button" class="button button-dark" (click)="showInquiry = true">
+          Registrar consulta de WhatsApp
+        </button>
+      }
+    </div>
+    <app-whatsapp-inquiry
+      *ngIf="showInquiry"
+      (registered)="onInquiryRegistered($event)"
+      (cancelled)="showInquiry = false"
+    ></app-whatsapp-inquiry>
+    @if (tab === 'overview' && summary) {
+      <app-overview
+        [requests]="requests"
+        [summary]="summary"
+        (view)="setTab($event)"
+        (openRequest)="openRequest($event)"
+      />
+    }
+    @if (tab === 'board') {
+      <app-kanban
+        [requests]="filtered"
+        [busy]="saving || loading"
+        (openRequest)="openRequest($event)"
+        (move)="move($event.request, $event.status)"
+      />
+    }
+    @if (tab === 'clients') {
+      <p class="guide">
+        {{ clients.length }} {{ clients.length === 1 ? 'cliente' : 'clientes' }} · Historial por empresa y
+        teléfono. Abre una solicitud para consultar sus notas y propuestas.
+      </p>
+      <div class="clients">
+        @for (history of clients; track history[0].id) {
+          <section class="client">
+            <header>
+              <span class="request-monogram">{{ initials(history[0].company) }}</span>
+              <div>
+                <h2>{{ history[0].company }}</h2>
+                <p>{{ history[0].fullName }} · {{ history[0].phone }}</p>
+                @if (history[0].email) {
+                  <p>{{ history[0].email }}</p>
+                }
+              </div>
+            </header>
+            @for (r of history; track r.id) {
+              <button (click)="openRequest(r)">
+                <span
+                  >{{ r.createdAt | date: 'd MMM y' : '-0500' }} ·
+                  {{ r.source === 'WHATSAPP' ? 'WhatsApp' : 'Formulario' }}</span
+                >
+                <b>{{ r.need }}</b
+                ><span class="status-pill" [attr.data-status]="r.status">{{ stages[r.status] }}</span>
+                <span class="detail-link">Ver ficha →</span>
+              </button>
+            }
+          </section>
+        } @empty {
+          <p>No hay clientes que coincidan con la búsqueda.</p>
+        }
+      </div>
+    }
+    <ng-container *ngIf="tab === 'requests'">
+      <div class="filter-tabs">
+        <button [class.selected]="filter === ''" (click)="setFilter('')">Todas</button>
+        @for (key of stageKeys; track key) {
+          <button [class.selected]="filter === key" (click)="setFilter(key)">{{ stages[key] }}</button>
+        }
+      </div>
+      <div class="request-layout">
+        <section class="request-list">
+          <div class="list-head">
+            {{ filtered.length }} {{ filtered.length === 1 ? 'SOLICITUD' : 'SOLICITUDES' }}
+          </div>
+          <button
+            class="request-row"
+            *ngFor="let r of filtered"
+            [class.current]="selected?.id === r.id"
+            (click)="select(r)"
+          >
+            <span class="request-monogram">{{ initials(r.company) }}</span
+            ><span class="request-row-main"
+              ><b>{{ r.company }}</b
+              ><small
+                >{{ r.fullName }}{{ r.city ? ' · ' + r.city : ''
+                }}{{ r.source === 'WHATSAPP' ? ' · WhatsApp' : '' }}</small
+              ><span class="status-pill" [attr.data-status]="r.status">{{
+                statusLabel(r.status)
+              }}</span></span
+            ><time>{{ r.createdAt | date: 'd MMM' }}</time>
+          </button>
+          <div class="empty-state" *ngIf="!filtered.length">
+            <span>✳</span><b>{{ search ? 'Sin resultados.' : 'No hay solicitudes aquí todavía.' }}</b
+            ><small *ngIf="!search">Las nuevas solicitudes aparecerán en esta lista.</small>
+          </div>
+        </section>
+        <section class="request-detail" *ngIf="selected as r; else chooseRequest">
+          <div class="detail-heading">
+            <div>
+              <span class="admin-kicker">DETALLE DE SOLICITUD</span>
+              <h2>{{ r.company }}</h2>
+              <p *ngIf="r.source === 'WHATSAPP'">Consulta de WhatsApp</p>
+              <p *ngIf="r.businessType">
+                {{ r.businessType }} <span>·</span> {{ r.city }} <span>·</span> {{ r.locations }}
+                {{ r.locations === 1 ? 'sede' : 'sedes' }}
+              </p>
+            </div>
+            <span class="status-pill" [attr.data-status]="r.status">{{ statusLabel(r.status) }}</span>
+          </div>
+          <div class="detail-contact">
+            <div>
+              <span>CONTACTO</span><b>{{ r.fullName }}</b
+              ><a *ngIf="r.email" [href]="'mailto:' + r.email">{{ r.email }}</a>
+            </div>
+            <div>
+              <span>TELÉFONO / WHATSAPP</span><a [href]="'tel:' + r.phone">{{ r.phone }}</a>
+            </div>
+          </div>
+          <div class="detail-section">
+            <span class="detail-label">PRIMERA REUNIÓN GRATUITA</span>
+            <p>{{ r.meeting }}</p>
+          </div>
+          <div class="detail-section">
+            <span class="detail-label">LO QUE NECESITA</span>
+            <p class="preserve-lines">{{ r.need }}</p>
+          </div>
+          <div class="detail-status">
+            <label
+              >Estado de la solicitud<select
+                [value]="r.status"
+                [disabled]="saving || loading || r.status === 'ASESORIA_INICIADA'"
+                (change)="changeStatus(r, $any($event.target))"
+              >
+                <option value="NUEVA">Nueva</option>
+                <option value="EN_REVISION">En revisión</option>
+                <option value="PROPUESTA_ENVIADA">Propuesta enviada</option>
+                <option disabled value="ASESORIA_INICIADA">Asesoría iniciada</option>
+                <option value="DESCARTADA">Descartada</option>
+              </select></label
+            >
+          </div>
+          <div class="detail-section notes-section">
+            <div class="inline-label">
+              <span class="detail-label">NOTAS DEL EQUIPO</span
+              ><span class="private-badge">🔒 Solo JAZA</span>
+            </div>
+            <div class="note-item" *ngFor="let n of notes">
+              <p>{{ n.body }}</p>
+              <small>{{ n.author }} · {{ n.createdAt | date: 'd MMM, HH:mm' }}</small>
+            </div>
+            <form class="note-entry" [formGroup]="noteForm" (ngSubmit)="addNote()">
+              <textarea rows="2" formControlName="body" placeholder="Añadir una nota privada..."></textarea
+              ><button class="button button-dark" [disabled]="noteForm.invalid || saving">Añadir nota</button>
+            </form>
+          </div>
+          <div class="detail-section proposal-section">
+            <div class="section-title-row">
+              <div>
+                <span class="detail-label">PROPUESTA</span>
+                <h3>Una propuesta a la medida</h3>
+              </div>
+              <button
+                class="text-button"
+                *ngIf="r.status !== 'ASESORIA_INICIADA'"
+                (click)="showProposalForm = !showProposalForm"
+              >
+                {{ showProposalForm ? 'Cerrar' : '＋ Nueva versión' }}
+              </button>
+            </div>
+            <div class="proposal-history" *ngFor="let p of proposals; first as latest">
+              <div class="history-top">
+                <b>Versión {{ p.version }}</b
+                ><span
+                  >{{ !latest ? 'Reemplazada' : p.sharedAt ? 'Compartida' : 'Borrador' }} ·
+                  {{ p.createdAt | date: 'd MMM y' }}</span
+                >
+              </div>
+              <p>{{ p.scope }}</p>
+              <div class="history-meta">
+                <b>{{ p.price | currency: p.currency : 'code' : '1.0-2' : 'es-CO' }}</b
+                ><span>Vence {{ p.validUntil | date: 'd MMM y' }}</span>
+              </div>
+              <div class="share-link" *ngIf="p.sharedAt && latest">
+                <code>{{ shareUrl(p) }}</code
+                ><button (click)="copyLink(p)">{{ copied === p.id ? 'Copiado ✓' : 'Copiar enlace' }}</button>
+              </div>
+              <button
+                class="button button-outline share-button"
+                *ngIf="!p.sharedAt && latest"
+                [disabled]="saving"
+                (click)="share(p)"
+              >
+                Compartir propuesta ↗</button
+              ><app-proposal-pdf access="admin" [identifier]="p.id" [version]="p.version" />
+            </div>
+            <form
+              class="proposal-form"
+              *ngIf="showProposalForm && r.status !== 'ASESORIA_INICIADA'"
+              [formGroup]="proposalForm"
+              (ngSubmit)="createProposal()"
+            >
+              <div class="form-heading">
+                <span class="form-step">NUEVA VERSIÓN</span>
+                <h3>Define la propuesta</h3>
+                <p>El precio se define manualmente para este cliente.</p>
+              </div>
+              <label
+                >Alcance<textarea
+                  rows="3"
+                  formControlName="scope"
+                  placeholder="Qué incluye la asesoría"
+                ></textarea></label
+              ><label
+                >Entregables<textarea
+                  rows="3"
+                  formControlName="deliverables"
+                  placeholder="Un entregable por línea"
+                ></textarea>
+              </label>
+              <div class="field-row">
+                <label>Plazo<input formControlName="timeline" placeholder="Ej. 6 semanas" /></label
+                ><label>Vigente hasta<input type="date" formControlName="validUntil" /></label>
+              </div>
+              <div class="field-row">
+                <label
+                  >Precio<input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    formControlName="price"
+                    placeholder="0" /></label
+                ><label
+                  >Moneda<select formControlName="currency">
+                    <option value="COP">COP · Peso colombiano</option>
+                    <option value="USD">USD · Dólar</option>
+                    <option value="EUR">EUR · Euro</option>
+                  </select></label
+                >
+              </div>
+              <div class="form-error" *ngIf="proposalError">{{ proposalError }}</div>
+              <button class="button button-dark" [disabled]="proposalForm.invalid || saving">
+                Guardar nueva versión
+              </button>
+            </form>
+            <div class="empty-inline" *ngIf="!proposals.length && !showProposalForm">
+              Aún no hay propuestas. Crea una versión para empezar.
+            </div>
+          </div>
+        </section>
+        <ng-template #chooseRequest
+          ><section class="request-detail choose-state">
+            <span>✳</span>
+            <h2>Elige una solicitud</h2>
+            <p>Selecciona una de la lista para revisar sus detalles, notas y propuesta.</p>
+          </section></ng-template
+        >
+      </div></ng-container
+    >
+    <section class="advisory-list" *ngIf="tab === 'advisories'">
+      <div class="advisory-intro">
+        <span class="admin-kicker">CLIENTES QUE ACEPTARON SU PROPUESTA</span>
+        <p>Revisa el alcance y los entregables acordados para cada asesoría iniciada.</p>
+      </div>
+      <article class="advisory-card" *ngFor="let a of visibleAdvisories">
+        <div class="advisory-card-head">
+          <span class="request-monogram">{{ initials(a.company) }}</span>
+          <div>
+            <h2>{{ a.company }}</h2>
+            <span>{{ a.clientName }} · Aceptada {{ a.acceptedAt | date: 'd MMM y, HH:mm' }}</span>
+          </div>
+          <span class="status-pill" data-status="ASESORIA_INICIADA">ASESORÍA INICIADA</span>
+        </div>
+        <div class="advisory-agreement">
+          <div>
+            <span>VERSIÓN ACEPTADA</span><b>Propuesta {{ a.proposalVersion }}</b>
+          </div>
+          <div>
+            <span>PLAZO</span><b>{{ a.timeline }}</b>
+          </div>
+          <div class="advisory-scope">
+            <span>ALCANCE ACORDADO</span>
+            <p>{{ a.scope }}</p>
+          </div>
+          <div class="advisory-scope">
+            <span>ENTREGABLES ACORDADOS</span>
+            <p class="preserve-lines">{{ a.deliverables }}</p>
+          </div>
+        </div>
+      </article>
+      <div class="empty-state" *ngIf="!visibleAdvisories.length">
+        <span>✳</span><b>{{ search ? 'Sin resultados.' : 'Aún no hay asesorías iniciadas.' }}</b
+        ><small *ngIf="!search">Cuando un cliente acepte una propuesta, aparecerá aquí.</small>
+      </div>
+    </section>
+    <div class="admin-toast" role="status" *ngIf="toast">{{ toast }}</div>
+  </main>
+</div>
