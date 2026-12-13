@@ -45,16 +45,17 @@ public final class ApiDtos {
        r.getEmail(), r.getPhone(), r.getNeed(), r.getMeeting(), r.getSource(), status, r.getCreatedAt());
   }
  }
- public record StatusChange(@NotNull RequestStatus status){}
+ public record StatusChange(@NotNull RequestStatus status, RequestStatus previousStatus){}
+ public record Dashboard(long sharedRequests, long acceptedRequests, Map<String, BigDecimal> acceptedTotals) {}
  public record NoteInput(@NotBlank @Size(max=3000) String body){}
  public record NoteView(UUID id,String body,String author,Instant createdAt){public static NoteView from(InternalNote n){return new NoteView(n.getId(),n.getBody(),n.getAuthor(),n.getCreatedAt());}}
  public record ProposalInput(@NotBlank @Size(max=5000) String scope,@NotBlank @Size(max=5000) String deliverables,
-   @NotBlank @Size(max=180) String timeline,@NotNull @DecimalMin("0.01") BigDecimal price,
+   @NotBlank @Size(max=180) String timeline,@NotNull @DecimalMin("0.01") @Digits(integer=12, fraction=2) BigDecimal price,
    @NotBlank @Pattern(regexp="COP|USD|EUR") String currency,@NotNull LocalDate validUntil){}
  public record ProposalView(UUID id,UUID requestId,int version,String scope,String deliverables,String timeline,BigDecimal price,String currency,LocalDate validUntil,UUID shareToken,Instant sharedAt,Instant createdAt,String clientName,String company) {
   public static ProposalView from(Proposal p){return new ProposalView(p.getId(),p.getRequest().getId(),p.getVersion(),p.getScope(),p.getDeliverables(),p.getTimeline(),p.getPrice(),p.getCurrency(),p.getValidUntil(),p.getShareToken(),p.getSharedAt(),p.getCreatedAt(),p.getRequest().getFullName(),p.getRequest().getCompany());}
  }
- public record ClientProposal(UUID id,int version,String scope,String deliverables,String timeline,BigDecimal price,String currency,LocalDate validUntil,String clientName,String company,boolean current,boolean expired,boolean accepted){}
+ public record ClientProposal(UUID id,int version,String scope,String deliverables,String timeline,BigDecimal price,String currency,LocalDate validUntil,String clientName,String company,boolean current,boolean expired,boolean accepted,boolean shared){}
  public record AdvisoryView(UUID id,UUID requestId,UUID proposalId,int proposalVersion,Instant acceptedAt,String status,String clientName,String company,String deliverables,String scope,String timeline) {
   public static AdvisoryView from(Advisory a){var p=a.getProposal();var r=a.getRequest();return new AdvisoryView(a.getId(),r.getId(),p.getId(),p.getVersion(),a.getAcceptedAt(),a.getStatus(),r.getFullName(),r.getCompany(),p.getDeliverables(),p.getScope(),p.getTimeline());}
  }

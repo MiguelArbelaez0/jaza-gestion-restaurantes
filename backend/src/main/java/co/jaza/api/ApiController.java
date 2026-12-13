@@ -46,6 +46,8 @@ public class ApiController {
  @GetMapping("/api/public/proposals/{token}") public ClientProposal proposal(@PathVariable UUID token){return service.publicProposal(token);}
  @PostMapping("/api/public/proposals/{token}/accept") @ResponseStatus(HttpStatus.CREATED) public AdvisoryView accept(@PathVariable UUID token){return service.accept(token);}
  @PostMapping("/api/public/proposals/{token}/changes") public Map<String,String> changes(@PathVariable UUID token,@RequestBody(required=false) Map<String,String> input){return Map.of("message",service.requestChanges(token,input==null?null:input.get("message")));}
+ @GetMapping("/api/admin/dashboard")
+ public Dashboard dashboard() { return service.dashboard(); }
  @GetMapping("/api/admin/requests") public List<RequestView> requests(@RequestParam(required=false) RequestStatus status){return service.listRequests(status);}
  @PostMapping("/api/admin/requests/whatsapp")
  @ResponseStatus(HttpStatus.CREATED)

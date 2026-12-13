@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## [v1.4.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.4.0)
+
+- El resumen comercial muestra los clientes, las solicitudes con propuesta compartida, las asesorías iniciadas, la conversión y el valor aceptado por moneda. Incluye las solicitudes de los últimos seis meses y los canales de entrada.
+- El CRM permite buscar el historial por empresa, contacto, teléfono, correo o ciudad. El tablero Kanban admite arrastrar tarjetas y cambiar de etapa con teclado o pantalla táctil.
+- Cada versión tiene un PDF con estado, condiciones y entregables. El equipo puede descargar borradores. El cliente accede por el enlace privado de una versión compartida.
+- La migración V4 corrige etapas inconsistentes. Al guardar una propuesta queda en revisión hasta compartirla. Solo la aceptación del cliente inicia la asesoría.
+- GitHub Actions prueba el recorrido en Chromium con datos ficticios en Docker. [Ver las capturas](README.md#recorrido-del-portal-en-imágenes).
+
 ## [v1.3.0](https://github.com/MiguelArbelaez0/jaza-gestion-restaurantes/releases/tag/v1.3.0)
 
 - El equipo puede registrar una consulta recibida por WhatsApp con cuatro datos, conservar su origen y preparar una propuesta desde la misma ficha. El guardado admite reintentos sin duplicar solicitudes.

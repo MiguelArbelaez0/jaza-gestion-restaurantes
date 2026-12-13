@@ -29,3 +29,19 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Preparar Chromium
+        run: |
+          python -m pip install playwright==1.65.2
+          python -m playwright install --with-deps chromium
+      - name: Probar el portal y los PDF con PostgreSQL temporal
+        run: |
+          docker build -t jaza:pruebas .
+          python pruebas/panel.py
